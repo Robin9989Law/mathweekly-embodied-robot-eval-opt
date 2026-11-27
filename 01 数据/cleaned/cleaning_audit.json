@@ -1,0 +1,63 @@
+{
+  "generated_utc": "2026-11-27T17:13:22.322612+00:00",
+  "raw_file": "01 数据/【更正版】具身智能机器人示范应用_附件1-4数据.xlsx",
+  "raw_sha256": "77adca7a4bf37c19520bd7aed1955863914aa17241e7d3d2390f652fac14e1c3",
+  "raw_sha256_matches_expected": true,
+  "cleaned_file": "01 数据/cleaned/附件1-4数据_清洗版.xlsx",
+  "cleaned_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "shifted_sheet": "02-附件2站点需求",
+  "shifted_columns_count": 8,
+  "header_mapping_old_to_new": {
+    "最低负载(kg)": "现有人工成本(万元/年)",
+    "最低续航(h)": "单站点采购台数上限",
+    "最高定位精度(mm)": "最低负载(kg)",
+    "最低智能泛化分": "最低自由度",
+    "最低自由度": "最低续航(h)",
+    "适配分阈值": "最高定位精度(mm)",
+    "现有人工成本(万元/年)": "最低智能泛化分",
+    "单站点采购台数上限": "适配分阈值"
+  },
+  "numeric_values_modified": false,
+  "evidence": {
+    "labor_cost_col_under_min_load_sum": 2498.0,
+    "wrong_labor_cost_sum": 2792.0,
+    "site_cap_under_min_battery_values": [
+      2,
+      3,
+      4
+    ],
+    "true_min_load_range": [
+      4.0,
+      30.0
+    ],
+    "true_min_dof_range": [
+      14.0,
+      20.0
+    ],
+    "true_min_battery_range": [
+      5.0,
+      10.0
+    ],
+    "true_max_precision_range": [
+      0.3,
+      1.6
+    ],
+    "true_min_gen_range": [
+      64.0,
+      88.0
+    ],
+    "true_fit_thresh_range": [
+      58.0,
+      78.0
+    ]
+  },
+  "impact_summary": {
+    "raw_labor_cost_sum": 2792.0,
+    "cleaned_labor_cost_sum": 2498.0,
+    "note_labor_cost_sum": 2498.0,
+    "raw_50tau_feasible_arcs": 51,
+    "raw_50tau_deployable_sites": 6,
+    "cleaned_feasible_arcs": 186,
+    "cleaned_deployable_sites": 34
+  }
+}

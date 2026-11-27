@@ -1,0 +1,7 @@
+﻿config_id_1,config_id_2,ari
+reduced__zscore__kmeans__k4,reduced__pca85__kmeans__k5,0.7203036105
+reduced__zscore__kmeans__k4,reduced__pca85__ward__k6,0.6001833674
+reduced__zscore__kmeans__k4,reduced__zscore__gmm__k5,0.6362488679
+reduced__pca85__kmeans__k5,reduced__pca85__ward__k6,0.8704107925
+reduced__pca85__kmeans__k5,reduced__zscore__gmm__k5,0.8911526304
+reduced__pca85__ward__k6,reduced__zscore__gmm__k5,0.8926765617

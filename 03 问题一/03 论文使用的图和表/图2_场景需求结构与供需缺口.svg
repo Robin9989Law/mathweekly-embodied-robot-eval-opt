@@ -1,0 +1,859 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="958.92pt" height="368.651172pt" viewBox="0 0 958.92 368.651172" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-28T03:49:04.891639</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 368.651172 
+L 958.92 368.651172 
+L 958.92 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 61.7 335.951172 
+L 469.999875 335.951172 
+L 469.999875 22.681172 
+L 61.7 22.681172 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 61.7 335.951172 
+L 61.7 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="61.7" y="346.761172" transform="rotate(-0 61.7 346.761172)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 119.733412 335.951172 
+L 119.733412 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="119.733412" y="346.761172" transform="rotate(-0 119.733412 346.761172)">200</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 177.766824 335.951172 
+L 177.766824 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="177.766824" y="346.761172" transform="rotate(-0 177.766824 346.761172)">400</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 235.800237 335.951172 
+L 235.800237 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="235.800237" y="346.761172" transform="rotate(-0 235.800237 346.761172)">600</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 293.833649 335.951172 
+L 293.833649 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="293.833649" y="346.761172" transform="rotate(-0 293.833649 346.761172)">800</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 351.867061 335.951172 
+L 351.867061 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="351.867061" y="346.761172" transform="rotate(-0 351.867061 346.761172)">1000</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 409.900473 335.951172 
+L 409.900473 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="409.900473" y="346.761172" transform="rotate(-0 409.900473 346.761172)">1200</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 467.933885 335.951172 
+L 467.933885 22.681172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="467.933885" y="346.761172" transform="rotate(-0 467.933885 346.761172)">1400</text>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="font-size: 9.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="265.849937" y="360.121172" transform="rotate(-0 265.849937 360.121172)">日均任务量（单/日）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_17">
+      <path d="M 61.7 304.95922 
+L 469.999875 304.95922 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_10">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="308.61422" transform="rotate(-0 58.2 308.61422)">应急救援</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_19">
+      <path d="M 61.7 263.078204 
+L 469.999875 263.078204 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_11">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="266.733204" transform="rotate(-0 58.2 266.733204)">政务接待</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_21">
+      <path d="M 61.7 221.197188 
+L 469.999875 221.197188 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_12">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="224.852188" transform="rotate(-0 58.2 224.852188)">科普教育</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_23">
+      <path d="M 61.7 179.316172 
+L 469.999875 179.316172 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_13">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="182.971172" transform="rotate(-0 58.2 182.971172)">工业巡检</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_25">
+      <path d="M 61.7 137.435156 
+L 469.999875 137.435156 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_26"/>
+     <g id="text_14">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="141.090156" transform="rotate(-0 58.2 141.090156)">医疗辅助</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_27">
+      <path d="M 61.7 95.55414 
+L 469.999875 95.55414 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_28"/>
+     <g id="text_15">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="99.20914" transform="rotate(-0 58.2 99.20914)">养老陪护</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_29">
+      <path d="M 61.7 53.673124 
+L 469.999875 53.673124 
+" clip-path="url(#pc88ae81fd7)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_30"/>
+     <g id="text_16">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="58.2" y="57.328124" transform="rotate(-0 58.2 57.328124)">酒店商超服务</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 61.7 321.711626 
+L 83.752697 321.711626 
+L 83.752697 288.206814 
+L 61.7 288.206814 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 61.7 279.83061 
+L 95.069212 279.83061 
+L 95.069212 246.325798 
+L 61.7 246.325798 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 61.7 237.949594 
+L 130.179426 237.949594 
+L 130.179426 204.444782 
+L 61.7 204.444782 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 61.7 196.068578 
+L 130.469593 196.068578 
+L 130.469593 162.563765 
+L 61.7 162.563765 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 61.7 154.187562 
+L 138.304104 154.187562 
+L 138.304104 120.682749 
+L 61.7 120.682749 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 61.7 112.306546 
+L 184.440667 112.306546 
+L 184.440667 78.801733 
+L 61.7 78.801733 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 61.7 70.42553 
+L 371.018087 70.42553 
+L 371.018087 36.920717 
+L 61.7 36.920717 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #2e7d32; opacity: 0.88"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 83.752697 321.711626 
+L 83.752697 321.711626 
+L 83.752697 288.206814 
+L 83.752697 288.206814 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 95.069212 279.83061 
+L 103.19389 279.83061 
+L 103.19389 246.325798 
+L 95.069212 246.325798 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 130.179426 237.949594 
+L 130.179426 237.949594 
+L 130.179426 204.444782 
+L 130.179426 204.444782 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 130.469593 196.068578 
+L 136.853269 196.068578 
+L 136.853269 162.563765 
+L 130.469593 162.563765 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 138.304104 154.187562 
+L 138.304104 154.187562 
+L 138.304104 120.682749 
+L 138.304104 120.682749 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 184.440667 112.306546 
+L 184.440667 112.306546 
+L 184.440667 78.801733 
+L 184.440667 78.801733 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 371.018087 70.42553 
+L 371.018087 70.42553 
+L 371.018087 36.920717 
+L 371.018087 36.920717 
+z
+" clip-path="url(#pc88ae81fd7)" style="fill: #c62828; opacity: 0.88"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 61.7 335.951172 
+L 61.7 22.681172 
+" style="fill: none; stroke: #cccccc; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 61.7 335.951172 
+L 469.999875 335.951172 
+" style="fill: none; stroke: #cccccc; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="87.815035" y="307.89547" transform="rotate(-0 87.815035 307.89547)">76/76（100%）</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="107.256229" y="265.958204" transform="rotate(-0 107.256229 265.958204)">115/143（缺28）</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="134.241765" y="224.133438" transform="rotate(-0 134.241765 224.133438)">236/236（100%）</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="140.915608" y="182.196172" transform="rotate(-0 140.915608 182.196172)">237/259（缺22）</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="142.366443" y="140.371406" transform="rotate(-0 142.366443 140.371406)">264/264（100%）</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="188.503006" y="98.49039" transform="rotate(-0 188.503006 98.49039)">423/423（100%）</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="375.080426" y="56.609374" transform="rotate(-0 375.080426 56.609374)">1066/1066（100%）</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 10.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="265.849937" y="16.681172" transform="rotate(-0 265.849937 16.681172)">(a) 七类场景需求结构与满配覆盖缺口（总覆盖率 97.97%）</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_19">
+     <path d="M 340.903625 315.631172 
+L 356.903625 315.631172 
+L 356.903625 310.031172 
+L 340.903625 310.031172 
+z
+" style="fill: #2e7d32; opacity: 0.88"/>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="363.303625" y="315.631172" transform="rotate(-0 363.303625 315.631172)">满配可覆盖任务量（单/日）</text>
+    </g>
+    <g id="patch_20">
+     <path d="M 340.903625 327.631172 
+L 356.903625 327.631172 
+L 356.903625 322.031172 
+L 340.903625 322.031172 
+z
+" style="fill: #c62828; opacity: 0.88"/>
+    </g>
+    <g id="text_26">
+     <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="363.303625" y="327.631172" transform="rotate(-0 363.303625 327.631172)">基准供给缺口（单/日）</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_21">
+    <path d="M 543.420125 335.951172 
+L 951.72 335.951172 
+L 951.72 22.681172 
+L 543.420125 22.681172 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_9">
+     <g id="line2d_31">
+      <path d="M 543.420125 335.951172 
+L 543.420125 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_32"/>
+     <g id="text_27">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="543.420125" y="346.761172" transform="rotate(-0 543.420125 346.761172)">0</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_33">
+      <path d="M 605.153728 335.951172 
+L 605.153728 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_34"/>
+     <g id="text_28">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="605.153728" y="346.761172" transform="rotate(-0 605.153728 346.761172)">200</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_35">
+      <path d="M 666.887331 335.951172 
+L 666.887331 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_36"/>
+     <g id="text_29">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="666.887331" y="346.761172" transform="rotate(-0 666.887331 346.761172)">400</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_37">
+      <path d="M 728.620933 335.951172 
+L 728.620933 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_38"/>
+     <g id="text_30">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="728.620933" y="346.761172" transform="rotate(-0 728.620933 346.761172)">600</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_39">
+      <path d="M 790.354536 335.951172 
+L 790.354536 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_40"/>
+     <g id="text_31">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="790.354536" y="346.761172" transform="rotate(-0 790.354536 346.761172)">800</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_41">
+      <path d="M 852.088139 335.951172 
+L 852.088139 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_42"/>
+     <g id="text_32">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="852.088139" y="346.761172" transform="rotate(-0 852.088139 346.761172)">1000</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_43">
+      <path d="M 913.821741 335.951172 
+L 913.821741 22.681172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-opacity: 0.22; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_44"/>
+     <g id="text_33">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="913.821741" y="346.761172" transform="rotate(-0 913.821741 346.761172)">1200</text>
+     </g>
+    </g>
+    <g id="text_34">
+     <text style="font-size: 9.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="747.570063" y="360.121172" transform="rotate(-0 747.570063 360.121172)">不合格站点—产品组合数（共 1728 组）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_8">
+     <g id="line2d_45">
+      <path d="M 543.420125 312.147753 
+L 951.72 312.147753 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_46"/>
+     <g id="text_35">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="315.802753" transform="rotate(-0 539.920125 315.802753)">防爆认证</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_47">
+      <path d="M 543.420125 285.581436 
+L 951.72 285.581436 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_48"/>
+     <g id="text_36">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="289.236436" transform="rotate(-0 539.920125 289.236436)">适配分≥阈值</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_49">
+      <path d="M 543.420125 259.01512 
+L 951.72 259.01512 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_50"/>
+     <g id="text_37">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="262.67012" transform="rotate(-0 539.920125 262.67012)">TRL成熟度</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_51">
+      <path d="M 543.420125 232.448804 
+L 951.72 232.448804 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_52"/>
+     <g id="text_38">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="236.103804" transform="rotate(-0 539.920125 236.103804)">额定负载</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_53">
+      <path d="M 543.420125 205.882488 
+L 951.72 205.882488 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_54"/>
+     <g id="text_39">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="209.537488" transform="rotate(-0 539.920125 209.537488)">防护等级</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_55">
+      <path d="M 543.420125 179.316172 
+L 951.72 179.316172 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_56"/>
+     <g id="text_40">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="182.971172" transform="rotate(-0 539.920125 182.971172)">自由度</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_57">
+      <path d="M 543.420125 152.749856 
+L 951.72 152.749856 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_58"/>
+     <g id="text_41">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="156.404856" transform="rotate(-0 539.920125 156.404856)">可接受机型</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_59">
+      <path d="M 543.420125 126.18354 
+L 951.72 126.18354 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_60"/>
+     <g id="text_42">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="129.83854" transform="rotate(-0 539.920125 129.83854)">智能泛化</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_61">
+      <path d="M 543.420125 99.617223 
+L 951.72 99.617223 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_62"/>
+     <g id="text_43">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="103.272223" transform="rotate(-0 539.920125 103.272223)">重复定位精度</text>
+     </g>
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_63">
+      <path d="M 543.420125 73.050907 
+L 951.72 73.050907 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_64"/>
+     <g id="text_44">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="76.705907" transform="rotate(-0 539.920125 76.705907)">续航</text>
+     </g>
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_65">
+      <path d="M 543.420125 46.484591 
+L 951.72 46.484591 
+" clip-path="url(#p8bd14ed67a)" style="fill: none; stroke: #cccccc; stroke-width: 0.8; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_66"/>
+     <g id="text_45">
+      <text style="font-size: 8.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #262626" x="539.920125" y="50.139591" transform="rotate(-0 539.920125 50.139591)">附件3非-1</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_22">
+    <path d="M 543.420125 321.711626 
+L 569.965574 321.711626 
+L 569.965574 312.147753 
+L 543.420125 312.147753 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 543.420125 295.14531 
+L 601.75838 295.14531 
+L 601.75838 285.581436 
+L 543.420125 285.581436 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 543.420125 268.578994 
+L 623.365141 268.578994 
+L 623.365141 259.01512 
+L 543.420125 259.01512 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 543.420125 242.012678 
+L 625.525817 242.012678 
+L 625.525817 232.448804 
+L 543.420125 232.448804 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 543.420125 215.446362 
+L 669.665343 215.446362 
+L 669.665343 205.882488 
+L 543.420125 205.882488 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 543.420125 188.880046 
+L 718.126221 188.880046 
+L 718.126221 179.316172 
+L 543.420125 179.316172 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 543.420125 162.31373 
+L 836.34607 162.31373 
+L 836.34607 152.749856 
+L 543.420125 152.749856 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 543.420125 135.747413 
+L 837.272074 135.747413 
+L 837.272074 126.18354 
+L 543.420125 126.18354 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 543.420125 109.181097 
+L 845.297442 109.181097 
+L 845.297442 99.617223 
+L 543.420125 99.617223 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 543.420125 82.614781 
+L 868.756211 82.614781 
+L 868.756211 73.050907 
+L 543.420125 73.050907 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 543.420125 56.048465 
+L 889.436968 56.048465 
+L 889.436968 46.484591 
+L 543.420125 46.484591 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #6c8ead"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 543.420125 312.147753 
+L 543.420125 312.147753 
+L 543.420125 302.583879 
+L 543.420125 302.583879 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 543.420125 285.581436 
+L 543.420125 285.581436 
+L 543.420125 276.017563 
+L 543.420125 276.017563 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 543.420125 259.01512 
+L 543.420125 259.01512 
+L 543.420125 249.451247 
+L 543.420125 249.451247 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 543.420125 232.448804 
+L 543.728793 232.448804 
+L 543.728793 222.88493 
+L 543.420125 222.88493 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 543.420125 205.882488 
+L 543.728793 205.882488 
+L 543.728793 196.318614 
+L 543.420125 196.318614 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 543.420125 179.316172 
+L 546.506805 179.316172 
+L 546.506805 169.752298 
+L 543.420125 169.752298 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 543.420125 152.749856 
+L 552.988834 152.749856 
+L 552.988834 143.185982 
+L 543.420125 143.185982 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 543.420125 126.18354 
+L 574.286927 126.18354 
+L 574.286927 116.619666 
+L 543.420125 116.619666 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 543.420125 99.617223 
+L 544.654797 99.617223 
+L 544.654797 90.05335 
+L 543.420125 90.05335 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 543.420125 73.050907 
+L 546.506805 73.050907 
+L 546.506805 63.487033 
+L 543.420125 63.487033 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 543.420125 46.484591 
+L 543.420125 46.484591 
+L 543.420125 36.920717 
+L 543.420125 36.920717 
+z
+" clip-path="url(#p8bd14ed67a)" style="fill: #d95f02"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 543.420125 335.951172 
+L 543.420125 22.681172 
+" style="fill: none; stroke: #cccccc; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 543.420125 335.951172 
+L 951.72 335.951172 
+" style="fill: none; stroke: #cccccc; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="631.081841" y="232.068846" transform="rotate(-0 631.081841 232.068846)">单项1</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="675.221367" y="205.50253" transform="rotate(-0 675.221367 205.50253)">单项1</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="723.682245" y="178.936214" transform="rotate(-0 723.682245 178.936214)">单项10</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="841.902094" y="152.369898" transform="rotate(-0 841.902094 152.369898)">单项31</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="842.828098" y="125.803582" transform="rotate(-0 842.828098 125.803582)">单项100</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="850.853467" y="99.237265" transform="rotate(-0 850.853467 99.237265)">单项4</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 7.8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #b34700" x="874.312236" y="72.670949" transform="rotate(-0 874.312236 72.670949)">单项10</text>
+   </g>
+   <g id="text_53">
+    <g id="patch_46">
+     <path d="M 747.681815 275.957172 
+L 943.554003 275.957172 
+Q 946.214003 275.957172 946.214003 273.297172 
+L 946.214003 249.160047 
+Q 946.214003 246.500047 943.554003 246.500047 
+L 747.681815 246.500047 
+Q 745.021815 246.500047 745.021815 249.160047 
+L 745.021815 273.297172 
+Q 745.021815 275.957172 747.681815 275.957172 
+z
+" style="fill: #f8f9fa; stroke: #ced4da; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 7.6px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; fill: #262626" transform="translate(882.754003 255.810047)">反事实解锁路径：</text>
+    <text style="font-size: 7.6px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; fill: #262626" transform="translate(779.003315 263.964609)">• 仅提定位精度(CF2)：解锁S008，恢复 22 单/日</text>
+    <text style="font-size: 7.6px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; fill: #262626" transform="translate(747.681815 272.119172)">• 性能组合提升(CF7)：解锁S008+S030，缺口清零(50→0)</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 10.5px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #262626" x="747.570063" y="16.681172" transform="rotate(-0 747.570063 16.681172)">(b) 供给受限约束分布与唯一瓶颈识别</text>
+   </g>
+   <g id="legend_2">
+    <g id="patch_47">
+     <path d="M 794.12 315.631172 
+L 810.12 315.631172 
+L 810.12 310.031172 
+L 794.12 310.031172 
+z
+" style="fill: #6c8ead"/>
+    </g>
+    <g id="text_55">
+     <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="816.52" y="315.631172" transform="rotate(-0 816.52 315.631172)">累计失败组合数（含联合失败）</text>
+    </g>
+    <g id="patch_48">
+     <path d="M 794.12 327.631172 
+L 810.12 327.631172 
+L 810.12 322.031172 
+L 794.12 322.031172 
+z
+" style="fill: #d95f02"/>
+    </g>
+    <g id="text_56">
+     <text style="font-size: 8px; font-family: 'Heiti SC', 'Hiragino Sans GB', 'Arial Unicode MS', 'SimHei', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #262626" x="816.52" y="327.631172" transform="rotate(-0 816.52 327.631172)">唯一单项失败组合数（单改即解锁）</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc88ae81fd7">
+   <rect x="61.7" y="22.681172" width="408.299875" height="313.27"/>
+  </clipPath>
+  <clipPath id="p8bd14ed67a">
+   <rect x="543.420125" y="22.681172" width="408.299875" height="313.27"/>
+  </clipPath>
+ </defs>
+</svg>

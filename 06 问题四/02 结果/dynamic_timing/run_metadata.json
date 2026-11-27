@@ -1,0 +1,49 @@
+{
+  "module": "q4_dynamic_timing",
+  "experiments": [
+    "Q4-4",
+    "Q4-5",
+    "Q4-6",
+    "Q4-7",
+    "Q4-8"
+  ],
+  "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "quick": false,
+  "elapsed_seconds": 79.94,
+  "q4_4": {
+    "reconcile_ok": true,
+    "repeat_identical": true,
+    "n_checks": 75,
+    "n_failed": 0,
+    "anchor_first_spend": 3000.1456249999997,
+    "anchor_tco6": 3755.608911518434,
+    "net_base_cov29": 2389.8,
+    "net_base_nb": 9097.298794768963,
+    "cov_base_npv": 3755.608911518434,
+    "tight1200_units": [
+      16,
+      14,
+      7
+    ]
+  },
+  "q4_5": {
+    "n_strategy_rows": 24,
+    "frontier_rows": 6
+  },
+  "q4_6": {
+    "n_grid_rows": 1100,
+    "base_wait_cost_save": 364.9041285453127,
+    "base_early_cov_gain": 4677.904761904762,
+    "base_net_wait_value": -4313.00063335945,
+    "base_v_star": 0.0773281400996152
+  },
+  "q4_7": {
+    "e1_rows": 5000,
+    "e2_rows": 1600,
+    "e5_rows": 1350
+  },
+  "q4_8": {
+    "n_alloc": 11,
+    "n_carry": 24
+  }
+}

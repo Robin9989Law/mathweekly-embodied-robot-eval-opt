@@ -1,0 +1,21 @@
+* text=auto
+
+*.md text eol=lf
+*.tex text eol=lf
+*.py text eol=lf
+*.r text eol=lf
+*.R text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.svg binary

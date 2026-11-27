@@ -1,0 +1,9 @@
+{
+  "representative_allocation_files": 17,
+  "validation_rows": 17,
+  "failed_rows": 0,
+  "ga_runs": 12,
+  "pure_ga_hit_exact_rate": 0.0,
+  "ga_hit_exact_rate": 1.0,
+  "all_passed": true
+}

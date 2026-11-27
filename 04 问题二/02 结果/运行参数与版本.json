@@ -1,0 +1,30 @@
+{
+  "task_id": "MATHWEEKLY-SOLVE-20261127-01",
+  "seed": 20261127,
+  "random_draws": 2000,
+  "dirichlet_concentration": 50.0,
+  "baseline": {
+    "preprocessing": "P1_winsor_minmax",
+    "adaptation": "A0_full",
+    "weights": "combination"
+  },
+  "combination_weights": {
+    "transparent": 0.5,
+    "entropy": 0.25,
+    "CRITIC": 0.25
+  },
+  "model_parameters": {
+    "VIKOR_v": 0.5,
+    "GRA_rho": 0.5,
+    "ensemble": "四模型0—100得分算术平均"
+  },
+  "raw_input_sha256": "77adca7a4bf37c19520bd7aed1955863914aa17241e7d3d2390f652fac14e1c3",
+  "input_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "input_file": "01 数据/cleaned/附件1-4数据_清洗版.xlsx",
+  "python": "3.14.0",
+  "package_versions": {
+    "numpy": "2.4.3",
+    "pandas": "3.0.1"
+  },
+  "validation_passed": true
+}

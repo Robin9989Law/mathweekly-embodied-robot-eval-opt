@@ -1,0 +1,14 @@
+{
+  "module": "q4_policy_evidence",
+  "experiments": [
+    "Q4-9",
+    "Q4-10"
+  ],
+  "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "n_scenarios": 78,
+  "n_feasible": 77,
+  "n_checks": 1080,
+  "n_check_failures": 0,
+  "elapsed_seconds": 24.62,
+  "python": "3.14.0"
+}

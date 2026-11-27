@@ -1,0 +1,300 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% 第五届“数学周报”全国大学生数学建模大赛论文 LaTeX 模板
+% 编译：latexmk -xelatex 数学周报竞赛论文模板.tex
+% 说明：正文不要目录；摘要不超过第一页；正文尽量控制在20页以内，原则上不超过30页。
+% 不要填写参赛队、学校、姓名等身份信息。提交前删除所有“【请填写】”提示及无用示例。
+
+\documentclass[UTF8,a4paper,12pt,fontset=none]{ctexart}
+
+% ---------- 字体：中文宋体，英文 Times New Roman，数学公式采用 Times 兼容数学字体 ----------
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[AutoFakeBold=2]{SimSun}
+}{
+  \IfFontExistsTF{Songti SC}{
+    \setCJKmainfont[AutoFakeBold=2]{Songti SC}
+  }{
+    \setCJKmainfont[AutoFakeBold=2]{Noto Serif CJK SC}
+  }
+}
+\IfFontExistsTF{SimHei}{
+  \setCJKsansfont[AutoFakeBold=2]{SimHei}
+}{
+  \setCJKsansfont[AutoFakeBold=2]{Noto Sans CJK SC}
+}
+\setCJKmonofont{SimSun}
+\setmonofont[Ligatures=ResetAll]{Courier New}
+\usepackage{amsmath,bm}
+\usepackage{newtxmath}
+% XeLaTeX下正文使用真实Times New Roman；数学中的数字和正体字母使用Times兼容的newtx字体。
+\SetSymbolFont{operators}{normal}{OT1}{ntxtlf}{m}{n}
+\SetSymbolFont{operators}{bold}{OT1}{ntxtlf}{b}{n}
+\SetMathAlphabet{\mathrm}{normal}{OT1}{ntxtlf}{m}{n}
+\SetMathAlphabet{\mathit}{normal}{OT1}{ntxtlf}{m}{it}
+\SetMathAlphabet{\mathbf}{normal}{OT1}{ntxtlf}{b}{n}
+
+% ---------- 页面：A4，四边2.5 cm，无页眉，页脚中部阿拉伯数字页码 ----------
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=0pt,
+  headsep=0pt,
+  footskip=1.75cm
+]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\fontsize{9}{11}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\pagenumbering{arabic}
+
+% ---------- 正文：小四12 pt，单倍行距，首行缩进2字符 ----------
+\usepackage{setspace}
+\singlespacing
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+% ---------- 标题层级：规范未明确处采用简洁的论文格式 ----------
+\ctexset{
+  section = {
+    format = \raggedright\fontsize{14}{18}\selectfont\bfseries,
+    number = \arabic{section},
+    aftername = \quad,
+    beforeskip = 12pt,
+    afterskip = 6pt
+  },
+  subsection = {
+    format = \raggedright\fontsize{12}{16}\selectfont\bfseries,
+    number = \arabic{section}.\arabic{subsection},
+    aftername = \quad,
+    beforeskip = 9pt,
+    afterskip = 3pt
+  },
+  subsubsection = {
+    format = \raggedright\fontsize{12}{16}\selectfont\bfseries,
+    number = \arabic{section}.\arabic{subsection}.\arabic{subsubsection},
+    aftername = \quad,
+    beforeskip = 6pt,
+    afterskip = 3pt
+  }
+}
+
+% ---------- 常用图表、公式、文献和代码工具 ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={}]{hyperref}
+
+\numberwithin{equation}{section}
+\DeclareCaptionFont{wuhao}{\fontsize{10.5}{12.6}\selectfont}
+\captionsetup{font=wuhao,labelfont=bf,labelsep=quad,skip=6pt}
+\captionsetup[table]{position=above}
+\setlist{nosep}
+\lstset{
+  basicstyle=\ttfamily\fontsize{9}{11}\selectfont,
+  commentstyle=\normalfont,
+  stringstyle=\normalfont,
+  numbers=left,
+  numberstyle=\tiny,
+  stepnumber=1,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  captionpos=b
+}
+
+% ---------- 论文专用版式命令 ----------
+\newcommand{\PaperTitle}[1]{%
+  \begin{center}
+    \fontsize{16}{20}\selectfont\bfseries #1
+  \end{center}
+  \vspace{3pt}
+}
+\newcommand{\AbstractHeading}{%
+  \begin{center}
+    \fontsize{14}{18}\selectfont 摘要
+  \end{center}
+  \vspace{3pt}
+}
+\newcommand{\Keywords}[1]{%
+  \par\vspace{6pt}\noindent{\bfseries 关键词：}#1\par
+}
+\newcommand{\SpecialHeading}[1]{%
+  \par\vspace{6pt}\noindent{\fontsize{12}{16}\selectfont\bfseries #1\par}\vspace{6pt}
+}
+\renewcommand{\bibsection}{\clearpage\SpecialHeading{\refname}}
+\renewcommand{\bibfont}{\fontsize{10.5}{12.6}\selectfont}
+\setlength{\bibsep}{3pt}
+
+\begin{document}
+
+% ==================== 第一页：标题、摘要、关键词 ====================
+% 不加副标题，不写参赛编号、学校、姓名等信息；摘要不得超过本页。
+\PaperTitle{具身智能机器人示范应用产品的评价与优化}
+
+\AbstractHeading
+【请填写摘要。建议按问题依次概述研究对象、核心假设、模型方法、主要数值结果和结论，突出模型创新、方案效果及稳健性检验；不要只写研究过程，不要出现身份信息。】
+
+\Keywords{具身智能机器人；综合评价；多目标整数规划；滚动优化；灵敏度分析}
+
+% ==================== 第二页起：正文；不要插入目录 ====================
+\clearpage
+\section{问题重述}
+\subsection{问题背景}
+【请用自己的语言概述问题背景，不照抄赛题。】
+
+\subsection{问题提出}
+【请概括需要解决的四个问题及各问题之间的衔接关系。】
+
+\section{问题分析}
+【请分别分析问题一至四的任务、输入、输出、难点和拟采用的方法，可绘制技术路线图。】
+
+\section{模型假设}
+【请列出必要且有现实依据的假设，并说明假设对模型和结论的影响。示例：】
+\begin{enumerate}
+  \item 【假设一及其合理性说明。】
+  \item 【假设二及其合理性说明。】
+  \item 【不同情景假设与基准假设的区别。】
+\end{enumerate}
+
+\section{符号说明}
+【只列全文统一使用的主要符号，首次出现的局部符号可在正文解释。】
+\begin{table}[H]
+  \centering
+  \caption{主要符号及含义}
+  \begin{tabular}{>{\centering\arraybackslash}p{2.5cm}p{8.5cm}>{\centering\arraybackslash}p{3cm}}
+    \toprule
+    符号 & 含义 & 单位 \\
+    \midrule
+    $D_i$ & 站点 $i$ 的日均任务量 & 单/日 \\
+    $C_r$ & 产品 $r$ 的单台标称日均产能 & 单/(台·日) \\
+    $x_{ir}$ & 站点 $i$ 配置产品 $r$ 的台数 & 台 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{模型建立与求解}
+\subsection{问题一：数据分析与供需缺口}
+【请写明数据处理口径、统计方法、聚类有效性及稳定性检验，并给出需求结构和量化缺口清单。】
+
+\subsection{问题二：综合评价与短名单}
+【请写明指标体系、权重、评价模型、48款产品统一排序、全局前15名及权重扰动结果。】
+
+\subsection{问题三：静态采购—分配优化}
+【请写明决策变量、约束、目标、不同假设下的模型、求解算法、帕累托方案及推荐方案。】
+
+公式示例：
+\begin{equation}
+  Q_i=\sum_{r\in F_i}0.92C_r x_{ir},\qquad x_{ir}\in\mathbb{Z}_{\ge0}.
+  \label{eq:coverage}
+\end{equation}
+正文可引用式~\eqref{eq:coverage}。图表均须在正文中先引用、后展示并解释结果。
+
+\subsection{问题四：灵敏度与滚动采购}
+【请区分静态参数扰动和动态跨期优化，写明设备存量、年度预算、价格、补贴和运维的递推关系。】
+
+\section{模型检验与稳健性分析}
+【请报告可行性校验、算法对比、多次运行稳定性、参数与联合压力情景、跨模型一致性及方案失效条件。】
+
+\section{模型评价与推广}
+【请如实概括模型优点、局限、适用边界及可推广方向。】
+
+% ==================== 参考文献之前：AI工具使用声明 ====================
+\SpecialHeading{AI工具使用声明}
+% 按实际情况二选一，删除另一项。
+（1）未使用AI工具：本参赛队在大赛过程中未使用任何AI工具。
+
+（2）使用AI工具：本参赛队在大赛过程中使用了AI工具，主要用于【请填写简要用途】，详细使用情况见附录。
+
+% ==================== 参考文献：另起一页，按正文引用次序列出 ====================
+% 正文引用采用\cite{键名}。引用书籍时须补充具体页码。
+% 若使用AI工具，还须按章程将工具名称、版本/型号、开发机构和使用日期列入参考文献。
+\begin{thebibliography}{99}
+\bibitem{jiang2018} 姜启源,谢金星,叶俊,数学模型,北京:高等教育出版社,2018
+\bibitem{han2003} 韩中庚,数学建模方法及其应用研究,数学的实践与认识,33(2):205--210,2003
+\bibitem{mcm2026} 中国工业与应用数学学会,全国大学生数学建模竞赛论文格式规范,\url{https://www.mcm.edu.cn},2026年8月24日
+% \bibitem{aitool} 【AI工具名称】,【版本/型号】,【开发机构/公司】,【使用日期】
+\end{thebibliography}
+
+% ==================== 附录：另起一页 ====================
+\clearpage
+\SpecialHeading{附录}
+
+\section*{附录A\quad AI工具使用详情}
+\subsection*{一、所用AI工具名称和版本}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{c p{3cm} p{3cm} p{3.5cm} p{2.5cm}}
+    \toprule
+    序号 & AI工具名称 & 版本/型号 & 开发机构/公司 & 使用日期 \\
+    \midrule
+    1 & 【请填写】 & 【请填写】 & 【请填写】 & 【请填写】 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection*{二、具体使用目的和环节}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{c p{4cm} p{6cm} p{3cm}}
+    \toprule
+    序号 & 使用环节（论文章节） & 使用目的 & 使用的AI工具 \\
+    \midrule
+    1 & 【请填写】 & 【请填写】 & 【请填写】 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection*{三、关键交互记录}
+交互记录1：
+
+提示词（Prompt）：【请填写重要提示词。】
+
+AI回复（摘要）：【请摘录关键回复。】
+
+\subsection*{四、采纳和人工修改情况}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{c p{5cm} p{2cm} p{6cm}}
+    \toprule
+    序号 & AI生成内容概述 & 是否采纳 & 人工修改情况说明 \\
+    \midrule
+    1 & 【请填写】 & 【请填写】 & 【请填写】 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section*{附录B\quad 支撑材料与软件说明}
+【请列出实际使用的软件名称、版本、命令及支撑材料清单。赛题原始数据不必写入附录。】
+
+若没有支撑材料，删除无关内容并明确写为：“本论文没有支撑材料”。
+
+\section*{附录C\quad 计算机源程序}
+【若有程序，请附上参赛者实际编写的全部源程序；使用AI辅助编程时，按章程在程序前添加相应注释。】
+\begin{lstlisting}[language=Python,caption={源程序示例，请替换为实际代码}]
+# 本程序及代码是在AI工具辅助下完成的。（如适用）
+# AI工具名称、版本/型号、开发机构及日期：【请按实际填写】
+
+def main():
+    pass
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\end{document}

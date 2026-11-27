@@ -1,0 +1,10 @@
+﻿check,value,expected,passed
+产品数,48,48,True
+站点数,36,36,True
+适配矩阵规模,1728,1728,True
+产品缺失单元格,0,0,True
+非负适配组合数,607,607,True
+不可行组合数,1121,1121,True
+无非负适配站点产品数,2,2,True
+达阈值覆盖率与非负覆盖率不再退化重合,True,True,True
+运维/单价均在8%—15%,True,True,True

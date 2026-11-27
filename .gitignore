@@ -1,0 +1,55 @@
+# macOS and editors
+.DS_Store
+.AppleDouble
+.LSOverride
+.idea/
+.vscode/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Temporary data files
+~$*.xlsx
+~$*.xls
+*.tmp
+*.temp
+
+# LaTeX build artifacts; source PDFs and final paper PDFs remain tracked
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Downloaded reference papers (keep .bib and reading notes tracked)
+00 文献/PDFs/
+00 文献/CNKI/
+
+# Local internal review reports (not pushed to GitHub)
+08 评审/

@@ -1,0 +1,40 @@
+{
+  "task_id": "MATHWEEKLY-SOLVE-20261127-01",
+  "generated_at": "2026-11-27T20:15:08.164507+00:00",
+  "input_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "all_passed": true,
+  "files": [
+    {
+      "file": "基准48款统一排序.csv",
+      "sha256": "d7d6b574837e128de18e410358621494b1df2630986c94a8ca7ab40dd5c3cdfa"
+    },
+    {
+      "file": "全局前15.csv",
+      "sha256": "4b6749fd88c6d086c3bf39d57f5fb11cf7e539a707f21d6dfa5d148c2ff0c111"
+    },
+    {
+      "file": "随机权重排名区间与前15概率.csv",
+      "sha256": "ec6710e3b1d193672761c32bc1b8cb135e4b24813aac62672c9d13e61819d5f3"
+    },
+    {
+      "file": "稳健核心条件推荐与模型敏感清单.csv",
+      "sha256": "ec8ac9709524f19287d73a8da0651f6241b843337bb49c05461b004620462c89"
+    },
+    {
+      "file": "七场景完整排名.csv",
+      "sha256": "a794c0cf73258bb3816d43f3252a9faab9e2139a08d015aa4c09e576ca0cb0d2"
+    },
+    {
+      "file": "单权重扰动摘要.csv",
+      "sha256": "e80d24ab7ffab2f56e16bdad9ab58ba523ab4b3f6dd56385a97bda69b34f5823"
+    },
+    {
+      "file": "指标簇扰动摘要.csv",
+      "sha256": "20eef2fce896a4b7bdbd8cdd3a8ea42e8c16d287346e637c0ac103ea930b21ed"
+    },
+    {
+      "file": "适配聚合对照.csv",
+      "sha256": "695674a45d03fc9b7c568af0d183e7a8592c0f186464e50d1118b624ff153402"
+    }
+  ]
+}

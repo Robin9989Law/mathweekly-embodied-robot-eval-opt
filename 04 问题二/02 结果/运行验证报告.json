@@ -1,0 +1,21 @@
+{
+  "task_id": "MATHWEEKLY-SOLVE-20261127-01",
+  "all_passed": true,
+  "checks": {
+    "baseline_48_unique_products": true,
+    "baseline_complete_ranks": true,
+    "global_top15_exact": true,
+    "all_baseline_scores_finite": true,
+    "all_weight_schemes_valid": true,
+    "random_draw_product_rows": true,
+    "probability_recomputed_max_error": 0.0,
+    "probability_recomputation_passed": true,
+    "probability_sum_15": true,
+    "probability_bounds": true,
+    "random_seed_reproduced": true,
+    "spearman_recomputation_passed": true,
+    "spearman_symmetric_unit_diagonal": true,
+    "cross_config_3840_rows": true,
+    "cross_config_complete_ranks": true
+  }
+}

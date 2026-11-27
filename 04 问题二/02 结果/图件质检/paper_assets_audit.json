@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-11-27T20:15:07.601093+00:00",
+  "all_passed": true,
+  "cjk_font_priority": [
+    "Heiti SC",
+    "Hiragino Sans GB",
+    "Arial Unicode MS",
+    "SimHei",
+    "Noto Sans CJK SC",
+    "DejaVu Sans"
+  ],
+  "figure_checks": {
+    "id": "图3",
+    "stem": "图3_多模型评价前15与权重扰动稳定性",
+    "title": "全局前15名评价得分与随机权重稳定性",
+    "files": {
+      "png": 572947,
+      "pdf": 45809,
+      "svg": 57934
+    }
+  },
+  "table_checks": [
+    {
+      "id": "表3",
+      "stem": "表3_候选产品评价指标体系与组合权重",
+      "csv_bytes": 1774,
+      "tex_file": "表3_候选产品评价指标体系与组合权重.tex",
+      "cols": 9,
+      "data_rows": 23,
+      "bytes": 2819
+    },
+    {
+      "id": "表4",
+      "stem": "表4_全局前15名短名单与权重扰动稳定性",
+      "csv_bytes": 1283,
+      "tex_file": "表4_全局前15名短名单与权重扰动稳定性.tex",
+      "cols": 9,
+      "data_rows": 15,
+      "bytes": 1996
+    }
+  ]
+}

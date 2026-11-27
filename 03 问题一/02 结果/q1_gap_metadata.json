@@ -1,0 +1,80 @@
+{
+  "实验ID": "MATHWEEKLY-SOLVE-20261127-01-Q1C",
+  "代码版本": "q1-demand-gap-v2.0",
+  "原始只读输入": "01 数据/【更正版】具身智能机器人示范应用_附件1-4数据.xlsx",
+  "原始输入SHA256": "77adca7a4bf37c19520bd7aed1955863914aa17241e7d3d2390f652fac14e1c3",
+  "输入": "01 数据/cleaned/附件1-4数据_清洗版.xlsx",
+  "输入SHA256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "运行环境": {
+    "Python": "3.14.0",
+    "pandas": "3.0.1",
+    "numpy": "2.4.3"
+  },
+  "随机种子": null,
+  "基准公式": {
+    "适配合格线": "适配分阈值（0—100原量纲）",
+    "有效产能": "C_eff=0.92×C_nominal",
+    "满配供给": "F_i非空时U_i×max_{r∈F_i}(C_eff)，F_i为空时为0",
+    "任务缺口": "F_i为空时G_i=D_i；否则max(0,D_i-U_i×max C_eff)",
+    "最低台数": "F_i非空时ceil(D_i/max C_eff)，空集不定义",
+    "台数缺口": "F_i非空时max(0,最低台数-U_i)，空集留空",
+    "高需求": "36站日均任务量≥第75百分位，即≥95.25单/日"
+  },
+  "硬约束口径": [
+    "可接受机型、附件3非-1、适配分≥适配分阈值分别判定，-1不以0替代",
+    "负载、续航、定位精度、智能泛化、自由度全部同时满足清洗后附件2门槛",
+    "防护等级满足附件3b；R5强制防爆；TRL满足危险等级下限",
+    "站点面积小于500m²时排除履带特种",
+    "R2按字段字典执行运行限速1.0m/s，核定速度=min(产品最大速度,1.0)，不误删可限速产品",
+    "R4仅在现场明确涉可燃气体时追加防爆；附件未提供该标记，基准不擅自推断"
+  ],
+  "边界与待核验": [
+    "原始附件2存在8列表头错位，清洗版归位后人工成本合计2498万元/年与说明页精确一致",
+    "急停、声光警示、功能安全PL、第三方评估、数据合规等没有产品级结构化字段，不能由现有数据独立验证；部署前必须核验，不以缺失字段虚构通过结论",
+    "单台日均产能已是双班标称值，所有站统一乘0.92，不再对24小时站重复乘2",
+    "反事实只调整指定能力；附件3的-1始终不可行；不修改原始Excel",
+    "任务缺口允许为连续单/日；台数按整数向上取整；预算、采购优化与混配调度不在本实验范围"
+  ],
+  "结果规模": {
+    "站点数": 36,
+    "产品数": 48,
+    "约束矩阵行数": 1728,
+    "基准可行组合数": 186,
+    "无可行产品站点数": 2,
+    "满配产能不足站点数": 0,
+    "总任务量(单/日)": 2467.0,
+    "总任务缺口(单/日)": 50.0,
+    "高需求供给缺口站点数": 0,
+    "反事实情景数": 7,
+    "移除产品数": 48
+  },
+  "校验": {
+    "总数": 41,
+    "通过数": 41,
+    "全部通过": true
+  },
+  "输出文件": [
+    "q1_bottleneck_constraint_matrix.csv",
+    "q1_bottleneck_constraint_stats.csv",
+    "q1_bottleneck_failure_patterns.csv",
+    "q1_bottleneck_min_gaps.csv",
+    "q1_bottleneck_site_summary.csv",
+    "q1_counterfactual_product_removal.csv",
+    "q1_counterfactual_removal_station_detail.csv",
+    "q1_counterfactual_station_detail.csv",
+    "q1_counterfactual_summary.csv",
+    "q1_counterfactual_type_removal.csv",
+    "q1_counterfactual_unlocked_products.csv",
+    "q1_demand_concentration.csv",
+    "q1_demand_correlations.csv",
+    "q1_demand_scenario_summary.csv",
+    "q1_demand_source_crosscheck.csv",
+    "q1_demand_station_detail.csv",
+    "q1_demand_structure_summary.csv",
+    "q1_gap_high_demand_shortage.csv",
+    "q1_gap_metadata.json",
+    "q1_gap_scenario_summary.csv",
+    "q1_gap_station_detail.csv",
+    "q1_gap_validation.csv"
+  ]
+}

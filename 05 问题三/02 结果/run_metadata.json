@@ -1,0 +1,17 @@
+{
+  "task_id": "MATHWEEKLY-SOLVE-20261127-01",
+  "raw_data_file": "【更正版】具身智能机器人示范应用_附件1-4数据.xlsx",
+  "raw_data_sha256": "77adca7a4bf37c19520bd7aed1955863914aa17241e7d3d2390f652fac14e1c3",
+  "data_file": "附件1-4数据_清洗版.xlsx",
+  "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "python": "3.14.0",
+  "numpy": "2.4.3",
+  "pandas": "3.0.1",
+  "scipy": "1.18.0",
+  "static_year": 2027,
+  "annual_budget": 4000,
+  "procurement_cap": 3400,
+  "coverage_factor": 0.92,
+  "fit_rule": "matrix >= tau (cleaned headers, 0-100 scale)",
+  "currency": "万元"
+}

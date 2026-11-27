@@ -1,0 +1,22 @@
+{
+  "task_id": "MATHWEEKLY-SOLVE-20261128-Q4-REFACTOR",
+  "quick": false,
+  "data_file": "附件1-4数据_清洗版.xlsx",
+  "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "python": "3.14.0",
+  "timings_seconds": {
+    "verify": 113.83,
+    "stress": 18.4,
+    "dynamic": 79.94,
+    "policy": 24.62,
+    "paper": 9.39
+  },
+  "total_seconds": 246.18,
+  "verification": {
+    "n_checks": 23,
+    "n_passed": 23,
+    "n_failed": 0,
+    "all_passed": true,
+    "failed_items": []
+  }
+}

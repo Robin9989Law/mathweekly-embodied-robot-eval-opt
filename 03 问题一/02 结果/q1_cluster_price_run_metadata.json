@@ -1,0 +1,358 @@
+{
+  "task_id": "MATHWEEKLY-SOLVE-20261127-01 / 问题一B",
+  "created_utc": "2026-11-27T19:04:44.503515+00:00",
+  "run_command": "python3 '03 问题一/01 代码/q1_clustering_price.py'",
+  "raw_input": "01 数据/【更正版】具身智能机器人示范应用_附件1-4数据.xlsx",
+  "raw_input_sha256": "77adca7a4bf37c19520bd7aed1955863914aa17241e7d3d2390f652fac14e1c3",
+  "input": "01 数据/cleaned/附件1-4数据_清洗版.xlsx",
+  "input_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
+  "n_products": 48,
+  "software": {
+    "python": "3.14.0",
+    "pandas": "3.0.1",
+    "numpy": "2.4.3",
+    "scipy": "1.18.0",
+    "sklearn": "1.9.0"
+  },
+  "seed": 20261127,
+  "multiseed_count": 10,
+  "bootstrap_count": 30,
+  "random_weight_count": 200,
+  "scope": "只使用附件1的48款产品；聚类不含价格、运维、质保；价格性能分析不调用站点适配矩阵",
+  "accuracy_note": "没有真实簇标签，不能计算监督学习准确率；以轮廓系数、CH、DB衡量内部有效性，以多种子及重抽样ARI衡量稳定性。",
+  "capacity_note": "产能采用0.92×标称产能；正常数缩放不改变Z/极差标准化后的结果。",
+  "bootstrap_note": "每次有放回抽取48款；预处理与聚类均在重抽样样本上重新拟合；Ward用重抽样簇质心最近邻映射全样本，再与全样本标签计算ARI。",
+  "primary_cluster": {
+    "config_id": "reduced__zscore__kmeans__k4",
+    "variable_set": "reduced",
+    "variables": "payload;endurance;precision_mm;generalization;trl;capacity_effective",
+    "preprocessing": "zscore",
+    "n_features_after": 6,
+    "method": "kmeans",
+    "k": 4,
+    "silhouette": 0.4211283025667951,
+    "calinski_harabasz": 37.05834820011849,
+    "davies_bouldin": 0.8631131255522264,
+    "cluster_size_min": 9,
+    "cluster_size_max": 17,
+    "multiseed_ari_mean": 1.0,
+    "multiseed_ari_min": 1.0,
+    "multiseed_n": 10,
+    "bootstrap_ari_mean": 0.817129866697654,
+    "bootstrap_ari_median": 0.8428191340828579,
+    "bootstrap_ari_min": 0.3157123510639661,
+    "bootstrap_ari_p10": 0.5961796632273407,
+    "bootstrap_ari_std": 0.18049489841012512,
+    "bootstrap_ari_ge_075": 0.6,
+    "bootstrap_ari_ge_050": 0.9666666666666667,
+    "bootstrap_n": 30.0
+  },
+  "representative_configs": [
+    "reduced__zscore__kmeans__k4",
+    "reduced__pca85__kmeans__k5",
+    "reduced__pca85__ward__k6",
+    "reduced__zscore__gmm__k5"
+  ],
+  "representative_pairwise_ari": [
+    {
+      "config_id_1": "reduced__zscore__kmeans__k4",
+      "config_id_2": "reduced__pca85__kmeans__k5",
+      "ari": 0.7203036105409613
+    },
+    {
+      "config_id_1": "reduced__zscore__kmeans__k4",
+      "config_id_2": "reduced__pca85__ward__k6",
+      "ari": 0.6001833674390469
+    },
+    {
+      "config_id_1": "reduced__zscore__kmeans__k4",
+      "config_id_2": "reduced__zscore__gmm__k5",
+      "ari": 0.6362488679089936
+    },
+    {
+      "config_id_1": "reduced__pca85__kmeans__k5",
+      "config_id_2": "reduced__pca85__ward__k6",
+      "ari": 0.8704107925358192
+    },
+    {
+      "config_id_1": "reduced__pca85__kmeans__k5",
+      "config_id_2": "reduced__zscore__gmm__k5",
+      "ari": 0.8911526304259381
+    },
+    {
+      "config_id_1": "reduced__pca85__ward__k6",
+      "config_id_2": "reduced__zscore__gmm__k5",
+      "ari": 0.8926765617354429
+    }
+  ],
+  "primary_selection": "限定reduced+zscore+kmeans，要求多种子最小ARI≥0.8且重抽样均值ARI≥0.7（无满足者则放宽门槛），再按轮廓系数和重抽样ARI选择；其他方法最优方案同时保留，不宣称唯一簇。",
+  "best_silhouette_all_configs": {
+    "config_id": "hardware__winsor_z__kmeans__k6",
+    "variable_set": "hardware",
+    "variables": "dof;payload;speed;endurance;precision_mm;capacity_effective",
+    "preprocessing": "winsor_z",
+    "n_features_after": 6,
+    "method": "kmeans",
+    "k": 6,
+    "silhouette": 0.6131716579220101,
+    "calinski_harabasz": 60.8410987574018,
+    "davies_bouldin": 0.5371107654408068,
+    "cluster_size_min": 4,
+    "cluster_size_max": 12,
+    "multiseed_ari_mean": 0.9152100624626268,
+    "multiseed_ari_min": 0.8073619494495896,
+    "multiseed_n": 10,
+    "bootstrap_ari_mean": null,
+    "bootstrap_ari_median": null,
+    "bootstrap_ari_min": null,
+    "bootstrap_ari_p10": null,
+    "bootstrap_ari_std": null,
+    "bootstrap_ari_ge_075": null,
+    "bootstrap_ari_ge_050": null,
+    "bootstrap_n": null
+  },
+  "price_baseline": "minmax__task_balanced__lifecycle_focus",
+  "price_index_note": "性能与经济指数均在0—1；精度、价格、运维为成本型。经济指数只含单价、年运维、质保。三年成本=单价+3×年运维，未折现、未扣补贴。性价比为性能指数/成本，不代表货币化收益。",
+  "role_rule": "履带特种或防爆认证=是先记为特种专用；其余性能达到全样本上1/3分位为旗舰型；非旗舰且性能不低于下1/3分位、三年成本性价比达到上1/3分位为性价比主力；其余为常规均衡。每层阈值在每个口径内重新计算。",
+  "baseline_role_lists": {
+    "性价比主力": [
+      "R029",
+      "R030",
+      "R035",
+      "R036",
+      "R040",
+      "R041",
+      "R042"
+    ],
+    "常规均衡": [
+      "R002",
+      "R003",
+      "R004",
+      "R005",
+      "R006",
+      "R008",
+      "R009",
+      "R010",
+      "R011",
+      "R012",
+      "R015",
+      "R016",
+      "R017",
+      "R018",
+      "R022",
+      "R023",
+      "R024",
+      "R031",
+      "R032",
+      "R037",
+      "R038",
+      "R043"
+    ],
+    "旗舰型": [
+      "R001",
+      "R007",
+      "R013",
+      "R014",
+      "R019",
+      "R020",
+      "R021",
+      "R025",
+      "R026",
+      "R027",
+      "R028",
+      "R033",
+      "R034",
+      "R039"
+    ],
+    "特种专用": [
+      "R044",
+      "R045",
+      "R046",
+      "R047",
+      "R048"
+    ]
+  },
+  "baseline_role_counts": {
+    "常规均衡": 22,
+    "旗舰型": 14,
+    "性价比主力": 7,
+    "特种专用": 5
+  },
+  "purchase_pareto_ids": [
+    "R013",
+    "R014",
+    "R019",
+    "R020",
+    "R027",
+    "R032",
+    "R033",
+    "R034",
+    "R035",
+    "R039",
+    "R041",
+    "R042",
+    "R043"
+  ],
+  "lifecycle_pareto_ids": [
+    "R013",
+    "R014",
+    "R019",
+    "R020",
+    "R027",
+    "R032",
+    "R033",
+    "R034",
+    "R035",
+    "R039",
+    "R041",
+    "R042",
+    "R043"
+  ],
+  "baseline_performance_top10": [
+    "R013",
+    "R025",
+    "R019",
+    "R020",
+    "R014",
+    "R026",
+    "R027",
+    "R033",
+    "R034",
+    "R044"
+  ],
+  "baseline_lifecycle_value_top10": [
+    "R039",
+    "R040",
+    "R034",
+    "R027",
+    "R033",
+    "R028",
+    "R041",
+    "R042",
+    "R035",
+    "R029"
+  ],
+  "scenario_spearman_rank_correlation_min": 0.923469387755102,
+  "scenario_spearman_rank_correlation_median": 0.977162635273345,
+  "most_weight_sensitive_by_rank_range": [
+    {
+      "产品编号": "R002",
+      "random_rank_min": 3,
+      "random_rank_max": 32,
+      "random_rank_range": 29
+    },
+    {
+      "产品编号": "R008",
+      "random_rank_min": 4,
+      "random_rank_max": 33,
+      "random_rank_range": 29
+    },
+    {
+      "产品编号": "R042",
+      "random_rank_min": 16,
+      "random_rank_max": 44,
+      "random_rank_range": 28
+    },
+    {
+      "产品编号": "R041",
+      "random_rank_min": 13,
+      "random_rank_max": 40,
+      "random_rank_range": 27
+    },
+    {
+      "产品编号": "R001",
+      "random_rank_min": 2,
+      "random_rank_max": 28,
+      "random_rank_range": 26
+    },
+    {
+      "产品编号": "R007",
+      "random_rank_min": 1,
+      "random_rank_max": 26,
+      "random_rank_range": 25
+    },
+    {
+      "产品编号": "R039",
+      "random_rank_min": 5,
+      "random_rank_max": 30,
+      "random_rank_range": 25
+    },
+    {
+      "产品编号": "R040",
+      "random_rank_min": 7,
+      "random_rank_max": 32,
+      "random_rank_range": 25
+    },
+    {
+      "产品编号": "R028",
+      "random_rank_min": 4,
+      "random_rank_max": 27,
+      "random_rank_range": 23
+    },
+    {
+      "产品编号": "R035",
+      "random_rank_min": 13,
+      "random_rank_max": 36,
+      "random_rank_range": 23
+    }
+  ],
+  "scenario_most_changed_roles": [
+    {
+      "产品编号": "R002",
+      "scenario_role_change_frequency": 0.8333333333333334,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R039",
+      "scenario_role_change_frequency": 0.75,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R042",
+      "scenario_role_change_frequency": 0.6666666666666666,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R008",
+      "scenario_role_change_frequency": 0.5833333333333334,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R028",
+      "scenario_role_change_frequency": 0.4166666666666667,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R030",
+      "scenario_role_change_frequency": 0.3333333333333333,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R041",
+      "scenario_role_change_frequency": 0.3333333333333333,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R036",
+      "scenario_role_change_frequency": 0.25,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R021",
+      "scenario_role_change_frequency": 0.16666666666666666,
+      "scenario_unique_roles": 2
+    },
+    {
+      "产品编号": "R029",
+      "scenario_role_change_frequency": 0.08333333333333333,
+      "scenario_unique_roles": 2
+    }
+  ],
+  "limitations": [
+    "48款为脱敏模拟数据，内部指标与稳定性不等于外部预测准确率。",
+    "不同变量集、算法与簇数回答不同画像问题，结果不应合并成强行唯一聚类。",
+    "性能权重是透明情景假设而非专家调查；随机Dirichlet仅检验局部权重敏感性。",
+    "分层中的特种专用依据机型/防爆属性，价格性能分层之外保留常规均衡，避免把低性能产品误称为高性价比。",
+    "三年成本情景不计补贴、资金时间价值、残值及故障损失；不可解释为全生命周期真实成本。"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "validation_status": "PASS",
+  "n_cluster_configs": 180,
+  "n_cluster_assignment_rows": 8640,
+  "n_bootstrap_runs": 1800,
+  "n_price_scenarios": 36,
+  "n_baseline_products": 48,
+  "n_random_weight_runs": 200,
+  "checks": [
+    "48个连续唯一产品编号；关键字段无缺失",
+    "180种聚类配置均有48款标签和有限内部有效性指标",
+    "简约变量集60种配置均完成30次重抽样，共1800条ARI",
+    "36种价格性能口径均含48款，指数在0至1",
+    "帕累托前沿用独立循环复算一致",
+    "200次随机权重均含48款，权重由代码校验归一化",
+    "关键CSV重新读取成功且无匿名索引列"
+  ]
+}
