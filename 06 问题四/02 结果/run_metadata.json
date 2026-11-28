@@ -3,15 +3,15 @@
   "quick": false,
   "data_file": "附件1-4数据_清洗版.xlsx",
   "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
-  "python": "3.14.0",
+  "python": "3.12.12",
   "timings_seconds": {
-    "verify": 113.83,
-    "stress": 18.4,
-    "dynamic": 79.94,
-    "policy": 24.62,
-    "paper": 9.39
+    "verify": 317.84,
+    "stress": 446.17,
+    "dynamic": 531.74,
+    "policy": 121.66,
+    "paper": 1.65
   },
-  "total_seconds": 246.18,
+  "total_seconds": 1419.06,
   "verification": {
     "n_checks": 23,
     "n_passed": 23,

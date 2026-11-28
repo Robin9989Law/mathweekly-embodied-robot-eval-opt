@@ -9,7 +9,7 @@
   ],
   "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
   "quick": false,
-  "elapsed_seconds": 79.94,
+  "elapsed_seconds": 531.74,
   "q4_4": {
     "reconcile_ok": true,
     "repeat_identical": true,

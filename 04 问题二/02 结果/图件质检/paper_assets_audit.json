@@ -1,12 +1,13 @@
 {
-  "generated_at": "2026-11-27T20:15:07.601093+00:00",
+  "generated_at": "2026-11-28T06:54:27.045968+00:00",
   "all_passed": true,
   "cjk_font_priority": [
+    "Noto Sans CJK SC",
+    "WenQuanYi Zen Hei",
     "Heiti SC",
     "Hiragino Sans GB",
     "Arial Unicode MS",
     "SimHei",
-    "Noto Sans CJK SC",
     "DejaVu Sans"
   ],
   "figure_checks": {
@@ -14,9 +15,9 @@
     "stem": "图3_多模型评价前15与权重扰动稳定性",
     "title": "全局前15名评价得分与随机权重稳定性",
     "files": {
-      "png": 572947,
-      "pdf": 45809,
-      "svg": 57934
+      "png": 705119,
+      "pdf": 23603,
+      "svg": 59802
     }
   },
   "table_checks": [
@@ -32,11 +33,11 @@
     {
       "id": "表4",
       "stem": "表4_全局前15名短名单与权重扰动稳定性",
-      "csv_bytes": 1283,
+      "csv_bytes": 1289,
       "tex_file": "表4_全局前15名短名单与权重扰动稳定性.tex",
       "cols": 9,
       "data_rows": 15,
-      "bytes": 1996
+      "bytes": 2037
     }
   ]
 }

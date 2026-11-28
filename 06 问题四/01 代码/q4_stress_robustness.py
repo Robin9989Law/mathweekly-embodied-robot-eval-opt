@@ -67,6 +67,7 @@ BASE_RATE = MAX_REACHABLE_COVERAGE / TOTAL_DEMAND  # 2417 / 2467 ≈ 0.97973247
 TARGET_COV_NOMINAL = MAX_REACHABLE_COVERAGE       # 2417.0
 LOW_COST_FLOOR_RATE = 0.85 * BASE_RATE            # 2054.45 / 2467
 SEED = 20261127
+GOV35_SHARE_LIMIT = 0.35
 
 _W_BASE = None
 _W_PLANS = None
@@ -88,6 +89,19 @@ def _structure_str(ins: StaticInstance, units: np.ndarray) -> str:
     for i, j in zip(ii.tolist(), jj.tolist()):
         parts.append(f"{ins.sids[i]}:{ins.pids[j]}x{int(units[i, j])}")
     return ";".join(parts)
+
+
+def _max_procurement_shares(ins: StaticInstance, units: np.ndarray) -> tuple[float, float]:
+    """返回全网最大单品、单厂商采购台数占比，供 GOV-35 事后审计。"""
+    total = float(units.sum())
+    if total <= 0:
+        return 0.0, 0.0
+    by_product = units.sum(axis=0) / total
+    by_manufacturer = np.bincount(
+        ins.manufacturer_index, weights=units.sum(axis=0),
+        minlength=len(ins.manufacturer_levels),
+    ) / total
+    return float(by_product.max()), float(by_manufacturer.max())
 
 
 def _solve_point(task: tuple[str, str, str, float, str, StaticScenario]) -> dict[str, Any]:
@@ -319,7 +333,7 @@ def _robust_scenarios_det() -> list[dict[str, Any]]:
         {"sid": "S09_cap_85", "family": "产能", "price": 1.0, "task": 1.0, "cap": 0.85, "sub": 0.30, "budget": 4000.0, "note": "有效产能0.92->0.85"},
         {"sid": "S10_cap_78", "family": "产能", "price": 1.0, "task": 1.0, "cap": 0.78, "sub": 0.30, "budget": 4000.0, "note": "有效产能0.92->0.78"},
         {"sid": "S11_budget_3200", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 3200.0, "note": "年度额度4000->3200"},
-        {"sid": "S12_budget_2800", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 2800.0, "note": "年度额度4000->2800（低于推荐支出2942）"},
+        {"sid": "S12_budget_2800", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 2800.0, "note": "年度额度4000->2800（低于GOV-35最终推荐固定支出2954.5）"},
         {"sid": "S13_budget_2400", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 2400.0, "note": "年度额度4000->2400"},
         {"sid": "C01_mid_stress", "family": "联合", "price": 1.15, "task": 1.20, "cap": 0.85, "sub": 0.15, "budget": 3200.0, "note": "高需求+低产能+高价+补贴退坡+预算3200"},
         {"sid": "C02_severe_stress", "family": "联合", "price": 1.15, "task": 1.20, "cap": 0.78, "sub": 0.10, "budget": 2800.0, "note": "严重联合压力：高价高需低产能+紧预算2800"},
@@ -385,7 +399,7 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
 
     scheme_specs = [
         ("low_cost", "低成本方案(85%可达覆盖)", plans["low_cost"]["units"], low_floor),
-        ("recommended", "推荐方案(组合需求偏好)", plans["recommended"]["units"], rec_floor_95),
+        ("recommended", "最终推荐方案(GOV-35)", plans["recommended"]["units"], rec_floor_95),
         ("coverage_preferred", "满覆盖偏好方案", plans["coverage_preferred"]["units"], rec_floor_95),
     ]
     out_rows = []
@@ -395,6 +409,7 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
         fx_cov_fail = fx["covered_tasks"] < cov_floor - 1e-6
         fx_hard_fail = not fx["feasible"]
         fx_fail = fx_cov_fail or fx_hard_fail
+        fx_max_product_share, fx_max_manufacturer_share = _max_procurement_shares(ins, nom_units)
         out_rows.append({
             "group": group_name, "sid": sdef["sid"], "family": sdef["family"], "note": sdef["note"],
             "scan_param": sdef.get("scan_param", ""), "scan_val": sdef.get("scan_val", np.nan),
@@ -408,22 +423,46 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
             "annual_cost": fx["annual_cost"], "tco6": fx["tco6"],
             "budget_slack": fx["budget_slack"], "procurement_slack": fx["procurement_slack"],
             "over_budget": max(0.0, -fx["budget_slack"]),
+            "max_product_share": fx_max_product_share,
+            "max_manufacturer_share": fx_max_manufacturer_share,
             "l1_vs_nominal": 0, "structure_same": True,
-            "solver_status": 0, "solver_seconds": 0.0,
+            "solver_status": 0, "solver_success": True, "solver_mip_gap": 0.0, "solver_seconds": 0.0,
         })
 
-        # 2) 按对应决策规则重新优化
-        if scheme_id == "low_cost":
-            sol, log = solve_static_min_cost_at(ins, low_floor - 1e-7, use_dominance_pruning=True)
-        elif scheme_id == "recommended":
-            sol, log = solve_static_weighted(
-                ins, q3cfg["weights"]["recommended"], q3cfg["priorities"]["combined"],
-                scales, q3cfg["priority_scales"]["combined"], use_dominance_pruning=True,
-            )
-        else:
-            sol, log = solve_static_weighted(
+        # 2) 按对应决策规则重新优化。默认60秒；无 incumbent 或最终推荐
+        # 未证明最优时延长至300秒，求解器证明不可行则不重试。
+        def _solve_rule(time_limit: float):
+            if scheme_id == "low_cost":
+                return solve_static_min_cost_at(
+                    ins, low_floor - 1e-7, time_limit=time_limit, use_dominance_pruning=True
+                )
+            if scheme_id == "recommended":
+                return solve_static_weighted(
+                    ins, q3cfg["weights"]["recommended"], q3cfg["priorities"]["combined"],
+                    scales, q3cfg["priority_scales"]["combined"], time_limit=time_limit,
+                    use_dominance_pruning=True, concentration_limit=GOV35_SHARE_LIMIT,
+                )
+            return solve_static_weighted(
                 ins, q3cfg["weights"]["coverage_preferred"], q3cfg["priorities"]["task"],
-                scales, q3cfg["priority_scales"]["task"], use_dominance_pruning=True,
+                scales, q3cfg["priority_scales"]["task"], time_limit=time_limit,
+                use_dominance_pruning=True,
+            )
+
+        sol, log = _solve_rule(60.0)
+        proven_infeasible = sol is None and int(log.get("status", -1)) == 2
+        # 最终推荐必须证明最优；其他对照方案若无 incumbent 也延长重试。
+        # 对照方案若已有可行 incumbent，则保留并如实记录非零 MIP gap，
+        # 不把“未证明最优”误写成“模型不可行”或“方案失效”。
+        needs_retry = sol is None or (scheme_id == "recommended" and not log.get("success", False))
+        if not proven_infeasible and needs_retry:
+            sol, log = _solve_rule(300.0)
+        proven_infeasible = sol is None and int(log.get("status", -1)) == 2
+        incomplete_without_incumbent = sol is None and not proven_infeasible
+        recommended_not_optimal = scheme_id == "recommended" and not log.get("success", False)
+        if incomplete_without_incumbent or recommended_not_optimal:
+            raise RuntimeError(
+                f"重优化未完成，不能把求解器状态当作情景失效：{sdef['sid']} / "
+                f"{scheme_id} / {log.get('message', 'no incumbent')}"
             )
         if sol is None:
             out_rows.append({
@@ -436,14 +475,19 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
                 "total_units": 0, "active_sites": 0, "covered_tasks": 0.0, "coverage_rate": 0.0,
                 "gap_vs_floor": cov_floor, "annual_cost": np.nan, "tco6": np.nan,
                 "budget_slack": np.nan, "procurement_slack": np.nan, "over_budget": np.nan,
+                "max_product_share": np.nan, "max_manufacturer_share": np.nan,
                 "l1_vs_nominal": -1, "structure_same": False,
-                "solver_status": int(log.get("status", -1)), "solver_seconds": float(log.get("seconds", 0.0)),
+                "solver_status": int(log.get("status", -1)),
+                "solver_success": bool(log.get("success", False)),
+                "solver_mip_gap": float(log.get("mip_gap", np.nan)),
+                "solver_seconds": float(log.get("seconds", 0.0)),
             })
         else:
             ro_cov_fail = sol["covered_tasks"] < cov_floor - 1e-6
             ro_hard_fail = not sol["feasible"]
             ro_fail = ro_cov_fail or ro_hard_fail
             l1 = int(np.abs(sol["units"] - nom_units).sum())
+            ro_max_product_share, ro_max_manufacturer_share = _max_procurement_shares(ins, sol["units"])
             out_rows.append({
                 "group": group_name, "sid": sdef["sid"], "family": sdef["family"], "note": sdef["note"],
                 "scan_param": sdef.get("scan_param", ""), "scan_val": sdef.get("scan_val", np.nan),
@@ -457,8 +501,13 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
                 "annual_cost": sol["annual_cost"], "tco6": sol["tco6"],
                 "budget_slack": sol["budget_slack"], "procurement_slack": sol["procurement_slack"],
                 "over_budget": max(0.0, -sol["budget_slack"]),
+                "max_product_share": ro_max_product_share,
+                "max_manufacturer_share": ro_max_manufacturer_share,
                 "l1_vs_nominal": l1, "structure_same": l1 == 0,
-                "solver_status": int(log.get("status", 0)), "solver_seconds": float(log.get("seconds", 0.0)),
+                "solver_status": int(log.get("status", 0)),
+                "solver_success": bool(log.get("success", False)),
+                "solver_mip_gap": float(log.get("mip_gap", np.nan)),
+                "solver_seconds": float(log.get("seconds", 0.0)),
             })
     return out_rows
 
@@ -473,7 +522,10 @@ def _make_diagnostic_figures(
 ) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
-        "font.sans-serif": ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "DejaVu Sans"],
+        "font.sans-serif": [
+            "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC",
+            "Hiragino Sans GB", "Arial Unicode MS", "DejaVu Sans",
+        ],
         "axes.unicode_minus": False,
         "font.size": 9,
         "axes.grid": True,
@@ -925,13 +977,15 @@ def run_stress_and_robustness(quick: bool = False, workers: int = DEFAULT_WORKER
         "# 问题四 Q4-1 / Q4-2 / Q4-3 灵敏度与稳健性摘要",
         "",
         f"- 清洗版基准：186 合法弧、34 可部署站、可达上限 2417.0 单/日、满覆盖最低首年支出 {base_row['reopt_annual']:.3f} 万元（TCO6 {base_row['reopt_tco6']:.3f} 万元）。",
-        f"- 单价 ±15%：+15% 时推荐方案固定首年支出升至 {p_up['fixed_recommended_annual']:.2f} 万元（重优化 {p_up['reopt_annual']:.2f} 万元，覆盖 {p_up['reopt_covered']:.1f}）；-15% 时降至 {p_dn['fixed_recommended_annual']:.2f} 万元。",
-        f"- 任务量 ±20%：+20% 时固定推荐覆盖 {t_up['fixed_recommended_covered']:.1f} 单/日（重优化 {t_up['reopt_covered']:.1f} 单/日，首年支出 {t_up['reopt_annual']:.2f} 万元）；-20% 时覆盖 {t_dn['fixed_recommended_covered']:.1f} 单/日。",
-        f"- 蒙特卡洛（N={n_mc}）：economic_only 固定推荐失效率 {worst_rows[0]['fixed_rec_fail_rate']*100:.1f}%，重优化失效率 {worst_rows[0]['reopt_fail_rate']*100:.1f}%；with_threshold_shock 固定失效率 {worst_rows[1]['fixed_rec_fail_rate']*100:.1f}%。",
-        "- 候选方案全情景稳健性（确定性+网格+随机）：",
+        "- Q4-1/2 的 reopt 是未治理满覆盖字典序对照；Q4-3 的 GOV-35 最终推荐重优化才沿用正式采购规则，二者不混称。",
+        f"- 单价 ±15%：+15% 时最终推荐固定首年支出升至 {p_up['fixed_recommended_annual']:.2f} 万元（未治理满覆盖重优化 {p_up['reopt_annual']:.2f} 万元，覆盖 {p_up['reopt_covered']:.1f}）；-15% 时降至 {p_dn['fixed_recommended_annual']:.2f} 万元。",
+        f"- 任务量 ±20%：+20% 时固定最终推荐覆盖 {t_up['fixed_recommended_covered']:.1f} 单/日（未治理满覆盖重优化 {t_up['reopt_covered']:.1f} 单/日，首年支出 {t_up['reopt_annual']:.2f} 万元）；-20% 时覆盖 {t_dn['fixed_recommended_covered']:.1f} 单/日。",
+        "- 以下未通过率均指既定压力情景集合中违反覆盖底线或硬约束的情景占比，不是现实失效概率。",
+        f"- 蒙特卡洛（N={n_mc}）：economic_only 固定最终推荐情景未通过率 {worst_rows[0]['fixed_rec_fail_rate']*100:.1f}%，未治理满覆盖重优化情景未通过率 {worst_rows[0]['reopt_fail_rate']*100:.1f}%；with_threshold_shock 固定情景未通过率 {worst_rows[1]['fixed_rec_fail_rate']*100:.1f}%。",
+        "- 候选方案全情景稳健性（确定性+网格+随机；最终推荐方案的重优化继续满足 GOV-35）：",
     ]
     for r in sp_rows:
-        lines.append(f"  - `{r['scheme']}`: 固定失效率 {r['fixed_fail_rate']*100:.1f}%（{r['fixed_fail_count']}/{r['total_scenarios']}），重优化失效率 {r['reopt_fail_rate']*100:.1f}%，结构保持率 {r['reopt_structure_unchanged_rate']*100:.1f}%。")
+        lines.append(f"  - `{r['scheme']}`: 固定情景未通过率 {r['fixed_fail_rate']*100:.1f}%（{r['fixed_fail_count']}/{r['total_scenarios']}），重优化情景未通过率 {r['reopt_fail_rate']*100:.1f}%，结构保持率 {r['reopt_structure_unchanged_rate']*100:.1f}%。")
     lines.append(f"\n耗时：{elapsed:.2f}s")
     (RESULT / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     logger.info("Q4-1/2/3 完成，总耗时 %.2fs", elapsed)

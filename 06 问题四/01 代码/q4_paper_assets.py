@@ -41,7 +41,7 @@ SR_DIR = RESULT_ROOT / "stress_robustness"
 DT_DIR = RESULT_ROOT / "dynamic_timing"
 PE_DIR = RESULT_ROOT / "policy_evidence"
 
-CJK_FONTS = ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -121,7 +121,7 @@ def build_fig5() -> dict[str, Any]:
     # (a) 固定原方案在任务增长下的底线缺口 & 单价核心区间（叠加双角度稳健对照）
     for sch, col, lbl in [
         ("low_cost", "#2E7D32", "低成本方案 (23台)"),
-        ("recommended", "#C62828", "推荐方案 (36台)"),
+        ("recommended", "#C62828", "GOV-35最终推荐 (36台)"),
         ("coverage_preferred", "#1565C0", "满覆盖偏好方案 (37台)"),
     ]:
         sub_t = rob_grid[(rob_grid["scan_param"] == "任务量系数") & (rob_grid["scheme"] == sch) & (rob_grid["mode"] == "fixed")].sort_values("scan_val")
@@ -152,7 +152,7 @@ def build_fig5() -> dict[str, Any]:
     sub6 = df6_dec[(np.isclose(df6_dec["phi"], 1.0)) & (np.isclose(df6_dec["g"], 0.0)) & (df6_dec["pair"] == "front_vs_wait")].sort_values("theta")
     ax3.plot(sub6["theta"], sub6["dC_等待降价收益"], marker="o", color="#2E7D32", lw=2.0, label="等待降价成本节约 ΔC")
     ax3.plot(sub6["theta"], sub6["dB_提前覆盖收益"], marker="s", color="#C62828", lw=2.0, label="提前覆盖人力收益 ΔB")
-    ax3.plot(sub6["theta"], sub6["净等待价值"], marker="^", color="#1565C0", ls="--", lw=2.0, label="净等待价值 (ΔC−ΔB)")
+    ax3.plot(sub6["theta"], sub6["净等待价值"], marker="^", color="#1565C0", ls="--", lw=2.0, label="净等待价值 (ΔC-ΔB)")
     ax3.axhline(0.0, color="#616161", lw=1.0)
     ax3.set_title("(c) 采购时机权衡：等待降价收益 vs 提前覆盖收益")
     ax3.set_xlabel("技术降价强度 θ（基准 θ=1.0）")
@@ -219,7 +219,7 @@ def build_tables() -> list[dict[str, Any]]:
         if not ro_rec["feasible"]:
             ro_status = "重优:不可行"
         elif ro_rec["cov_fail"]:
-            ro_status = "重优:覆率不足"
+            ro_status = "重优:覆盖不足"
         else:
             ro_status = "重优:达标"
         t7_rows.append([
@@ -238,8 +238,8 @@ def build_tables() -> list[dict[str, Any]]:
             f"{int(r['total_scenarios'])}情景",
             f"最坏缺口{r['worst_fixed_gap_vs_floor']:.1f}",
             f"最坏超支{r['worst_fixed_over_budget']:.1f}",
-            f"固定失效{r['fixed_fail_rate']*100:.1f}%",
-            f"重优失效{r['reopt_fail_rate']*100:.1f}%",
+            f"固定未通过{r['fixed_fail_rate']*100:.1f}%",
+            f"重优未通过{r['reopt_fail_rate']*100:.1f}%",
             f"未变{r['reopt_structure_unchanged_rate']*100:.1f}%",
             "单点脆弱" if r["scheme"] == "low_cost" else "跨情景稳健",
         ])
@@ -269,7 +269,7 @@ def build_tables() -> list[dict[str, Any]]:
         "llrrrrrl",
         [_tex_escape(h) for h in headers7],
         t7_tex_rows,
-        note=_tex_escape("注：上半部对比固定推荐方案与重优化响应（箭头前为固定事后表现，箭头后为重优化）；下半部为 2027—2029 分阶段滚动采购明细（括号内为新购/期末存量台数）。"),
+        note=_tex_escape("注：上半部对比GOV-35最终推荐与重优化响应（箭头前为固定事后表现，箭头后为重优化）；L1为两种台数矩阵对应元素绝对差之和，同成本同覆盖的替代最优结构也可能使L1非零。情景未通过率仅指既定压力情景集合中的未通过占比，不是现实失效概率；下半部为2027—2029分阶段滚动采购明细（括号内为新购/期末存量台数）。"),
     )
     tables_meta.append({"id": "表7", "stem": "表7_压力稳健性与2027至2029分阶段滚动采购明细", **m7})
 
@@ -292,7 +292,7 @@ def build_tables() -> list[dict[str, Any]]:
         "lp{2.4cm}p{4.1cm}p{4.1cm}p{3.4cm}",
         [_tex_escape(h) for h in headers8],
         t8_tex_rows,
-        note=_tex_escape("注：以上五条政策建议均由问题四跨期反事实与供给侧实验量化支撑，不含无实验依据的口号式建议。"),
+        note=_tex_escape("注：以上五条政策建议均由问题四跨期反事实与供给侧模拟数值证据支撑，不含无实验依据的口号式建议；模拟结果用于既定假设下的方案比较，不替代现实统计实证。"),
     )
     tables_meta.append({"id": "表8", "stem": "表8_政策杠杆反事实量化效果与五条政策建议证据链", **m8})
 

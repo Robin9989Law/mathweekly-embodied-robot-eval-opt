@@ -1301,6 +1301,16 @@ def run_governance_and_shift_sensitivity(ins: Instance, scales: dict, recommende
             row = {model.x[k]: (1.0 - rho if ins.manufacturer_index[ins.arc_j[k]] == m_idx else -rho) for k in range(len(ins.arcs))}
             model.m.con(row, ub=0.0)
         sol, log = model.solve()
+        if exp_id == "GOV-35" and sol is not None:
+            # 与同覆盖、未治理基准解分开保存：最终采购建议采用低成本反集中方案，
+            # 问题四的压力测试也从该文件读取最终推荐台数矩阵。
+            save_solution_files(
+                ins,
+                "final_recommended",
+                sol,
+                assumption="最终推荐：GOV-35 单品与单厂商台数占比均不超过35%",
+                risk_label="与基准协同解覆盖相同；以0.43%首年增支换取供应链分散",
+            )
         rows.append(_summarize(
             exp_id,
             f"单产品及单厂商占比<={int(rho*100)}%",
@@ -1641,17 +1651,17 @@ def write_summary(ins, scales, representatives, ga_runs):
         "",
         f"- 低成本方案（low_cost，至少覆盖可达上限的85%）：{low['covered_tasks']:.1f} 单/日，首年支出 {low['annual_cost']:.3f} 万元，采购 {low['total_units']} 台（启用 {low['active_sites']} 站）。",
         f"- 中段高风险折中方案（mid_risk_compromise）：{mid['covered_tasks']:.1f} 单/日，高风险R4/R5覆盖 {mid['high_risk_covered']:.1f} 单/日，首年支出 {mid['annual_cost']:.3f} 万元，采购 {mid['total_units']} 台（启用 {mid['active_sites']} 站），六年TCO {mid['tco6']:.3f} 万元。",
-        f"- 推荐方案（recommended，需求、危险、人力、人工成本和缺口的组合偏好）：{rec['covered_tasks']:.1f} 单/日，首年支出 {rec['annual_cost']:.3f} 万元，采购 {rec['total_units']} 台（启用 {rec['active_sites']} 站），六年TCO {rec['tco6']:.3f} 万元。",
+        f"- 未治理推荐/均衡算法基准（recommended，需求、危险、人力、人工成本和缺口的组合偏好）：{rec['covered_tasks']:.1f} 单/日，首年支出 {rec['annual_cost']:.3f} 万元，采购 {rec['total_units']} 台（启用 {rec['active_sites']} 站），六年TCO {rec['tco6']:.3f} 万元；正式采购建议采用后文 final_recommended（GOV-35）。",
         f"- 满覆盖偏好方案（coverage_preferred）：{cov_pref['covered_tasks']:.1f} 单/日（达到34站满覆盖），首年支出 {cov_pref['annual_cost']:.3f} 万元，采购 {cov_pref['total_units']} 台（启用 {cov_pref['active_sites']} 站），六年TCO {cov_pref['tco6']:.3f} 万元。",
         (
             f"- 收敛稳健性说明：balanced 与 recommended 在 4000 万元基准预算下收敛至同一帕累托拐点（{rec['total_units']} 台/{rec['annual_cost']:.3f} 万元/{rec['covered_tasks']:.1f} 单），仅比满覆盖少 {cov_pref['covered_tasks'] - rec['covered_tasks']:.1f} 单却节省首年支出 {cov_pref['annual_cost'] - rec['annual_cost']:.3f} 万元；"
-            + ("coverage_preferred 亦重合。" if cov_same_as_rec else f"而 coverage_preferred 需 {cov_pref['total_units']} 台/{cov_pref['annual_cost']:.3f} 万元达到 34 站满覆盖上限。")
+            + ("coverage_preferred 亦重合。" if cov_same_as_rec else f"而 coverage_preferred 需 {cov_pref['total_units']} 台/{cov_pref['annual_cost']:.3f} 万元达到 34 站满覆盖上限；对应边际支付偏好阈值为 {(cov_pref['annual_cost'] - rec['annual_cost']) / (cov_pref['covered_tasks'] - rec['covered_tasks']):.2f} 万元/(单·日^-1)，不是对第37台价值的客观否定。")
             if bal_same_as_rec
             else f"- 说明：balanced（{bal['covered_tasks']:.1f} 单/{bal['annual_cost']:.3f} 万元）、mid_risk_compromise（{mid['covered_tasks']:.1f} 单/{mid['annual_cost']:.3f} 万元）、coverage_preferred（{cov_pref['covered_tasks']:.1f} 单/{cov_pref['annual_cost']:.3f} 万元）与 recommended 均形成梯度差异。"
         ),
         f"- 6 种需求偏好在 4000 万元基准预算下可能因可部署站趋于饱和而收敛；在 1500 万元紧预算对照下，有 {tight_diff_count} 套偏好相对 task 基准出现采购结构分化（最大 L1 台数差 {int(tight_pref['相对task_L1台数差'].max())}）。",
         f"- 推荐方案覆盖 {rec['active_sites']} 个可部署站，{empty_sites} 个无合法产品站点的缺口仍在；高风险R4/R5覆盖 {rec['high_risk_covered']:.0f} 单/日。",
-        f"- 推荐采购组合：{mix_text}（产品HHI={rec['hhi_product']:.3f}，厂商HHI={rec['hhi_manufacturer']:.3f}）。预算扫描中，{saturation_budget:.0f} 万元（网格）首次达到 {scales['coverage']:.0f} 单/日满覆盖，精确最低满覆盖预算为 {max_cov_cost:.3f} 万元。",
+        f"- 未治理基准采购组合：{mix_text}（产品HHI={rec['hhi_product']:.3f}，厂商HHI={rec['hhi_manufacturer']:.3f}）。预算扫描中，{saturation_budget:.0f} 万元（网格）首次达到 {scales['coverage']:.0f} 单/日满覆盖，精确最低满覆盖预算为 {max_cov_cost:.3f} 万元。",
         "",
         "## 算法验证",
         "",
@@ -1666,7 +1676,7 @@ def write_summary(ins, scales, representatives, ga_runs):
         f"- 24小时站点强制双台轮班敏感性（SHIFT-01）：13个可部署24h站至少配2台时仍可在4000万预算内可行（{int(shift_row['总台数'])}台，覆盖 {shift_row['覆盖任务量']:.1f} 单/日，首年支出 {shift_row['首年总支出']:.3f} 万元，较推荐增加 {shift_row['相对推荐首年成本变化']:+.3f} 万元）。"
         if bool(shift_row["feasible"])
         else "- 24小时站点强制双台轮班敏感性（SHIFT-01）：在4000万预算内不可行，参见 governance_and_shift_sensitivity.csv。",
-        f"- 反集中度治理约束（GOV-35，单品与单厂商占比<=35%）：{int(gov35_row['总台数'])}台、覆盖 {gov35_row['覆盖任务量']:.1f} 单/日、产品HHI降至 {gov35_row['产品HHI']:.3f}、厂商HHI降至 {gov35_row['厂商HHI']:.3f}，首年支出仅增加 {gov35_row['相对推荐首年成本变化']:+.3f} 万元。",
+        f"- 最终推荐 final_recommended（GOV-35，单品与单厂商占比<=35%）：{int(gov35_row['总台数'])}台、覆盖 {gov35_row['覆盖任务量']:.1f} 单/日、首年支出 {gov35_row['首年总支出']:.3f} 万元、六年TCO {gov35_row['六年TCO']:.3f} 万元；较未治理基准仅增支 {gov35_row['相对推荐首年成本变化']:+.3f} 万元，产品/厂商HHI降至 {gov35_row['产品HHI']:.3f}/{gov35_row['厂商HHI']:.3f}。",
         f"- 反事实性能指标全部补齐且价格不变时（保留机型/IP/防爆/TRL与兼容矩阵约束），硬全覆盖首年最低支出 {upgraded['annual_cost']:.3f} 万元；该情景不是原始产品性能或采购建议。",
         "- 共享调度仅允许同场景且同一产品在调出、调入站均合法（单笔转运上界为接收站需求 D_k），转运成本假设为1元/(单·km)，详见独立转运明细。",
         f"- 共享情景通过 7 场景精确分块分解求得全局精确最优解（求解状态={shared['solver_message']}，MIP gap={shared['solver_mip_gap']:.3%}），首年总支出 {shared['annual_cost']:.3f} 万元，年转运成本 {shared['annual_cost'] - shared['net_purchase'] - shared['charger_cost'] - shared['station_cost'] - shared['first_om']:.3f} 万元。",

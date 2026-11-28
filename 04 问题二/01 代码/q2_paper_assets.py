@@ -30,7 +30,7 @@ RESULTS = Q2_DIR / "02 结果"
 PAPER = Q2_DIR / "03 论文使用的图和表"
 QA_DIR = RESULTS / "图件质检"
 
-CJK_FONTS = ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -118,8 +118,8 @@ def build_fig3() -> dict:
         ax1.text(r.unified_score + 0.8, bar.get_y() + bar.get_height() / 2, f"{r.unified_score:.2f}（{r.recommendation_class}）", va="center", fontsize=7.8)
     ax1.set_yticks(y1, [f"#{int(r.unified_rank)} {r.product_id}({r.robot_type})" for r in top15.itertuples(index=False)])
     ax1.set_xlim(0, 158)
-    ax1.set_xlabel("四模型统一综合得分（0—100）")
-    ax1.set_title("(a) 全局前15名短名单统一得分与稳健分层")
+    ax1.set_xlabel("样本内相对集成指数（0—100）")
+    ax1.set_title("(a) 全局前15名短名单相对集成指数与稳健分层")
     for cls in [c for c in ["稳健核心", "条件性推荐", "模型敏感", "常规备选"] if (top15["recommendation_class"] == c).any()]:
         cnt = int((top15["recommendation_class"] == cls).sum())
         ax1.barh([], [], color=cls_colors[cls], label=f"{cls}（{cnt}款）")
@@ -239,7 +239,7 @@ def build_table4() -> dict:
             "产品编号": r.product_id,
             "型号": r.model_code,
             "机型类别": r.robot_type,
-            "统一得分": round(float(r.unified_score), 2),
+            "相对集成指数": round(float(r.unified_score), 2),
             "TOPSIS": int(r.rank_TOPSIS),
             "VIKOR": int(r.rank_VIKOR),
             "GRA": int(r.rank_GRA),
@@ -275,10 +275,10 @@ def build_table4() -> dict:
     tex_info = write_booktabs_tex(
         PAPER / "表4_全局前15名短名单与权重扰动稳定性.tex",
         "rllrcrrrl",
-        ["名次", "编号", "机型类别", "统一得分", "四模型名次(T/V/G/L)", "随机前15概率", "90\\%名次区间", "跨80口径入选率", "稳健类别"],
+        ["名次", "编号", "机型类别", "相对集成指数", "四模型名次(T/V/G/L)", "随机前15概率", "90\\%名次区间", "跨80口径入选率", "稳健类别"],
         tex_rows,
         note=(
-            f"注：统一得分为 TOPSIS、VIKOR($v=0.5$)、GRA($\\rho=0.5$) 与线性效用等权平均；全库稳健核心{core_cnt}款、条件性推荐{cond_cnt}款、模型敏感{sens_cnt}款；"
+            f"注：相对集成指数为四模型0--100样本内相对得分的等权平均，不是绝对质量分或跨批次可比分数；全库稳健核心{core_cnt}款、条件性推荐{cond_cnt}款、模型敏感{sens_cnt}款；"
             f"前15机型构成为{type_note}（双足人形受单价与续航约束未入围；R047/R048因全域无非负适配不入围）。"
         ),
     )

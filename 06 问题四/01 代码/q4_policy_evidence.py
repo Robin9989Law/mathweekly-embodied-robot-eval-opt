@@ -264,7 +264,7 @@ def _build_evidence_synthesis(
         {"维度": "固定方案 vs 重新优化", "静态/单期口径": "静态压力(Q4-2/3)：固定方案遇门槛/预算收紧即不可行，重优化保持底线",
          "动态/对照口径": "动态政策(Q4-9)：固定P-B00在400万/年下不可执行；重优化逐年滚动建库仍可覆盖1664.8单/日",
          "一致性": "完全一致", "适用条件与冲突说明": "不可把固定方案的事后失效误判为新情景无可行解"},
-        {"维度": "预算宽裕度与杠杆有效性", "静态/单期口径": "静态稳健(Q4-3)：4000万下预算非紧约束，单点最优low_cost失效率最高(55.0%)",
+        {"维度": "预算宽裕度与杠杆有效性", "静态/单期口径": "静态稳健(Q4-3)：4000万下预算非紧约束，单点最优low_cost情景未通过率最高(55.0%)",
          "动态/对照口径": "动态政策(Q4-9)：4000万下L1/L2/L3/L4/L5均零覆盖增益；1200万/400万紧缩下才显效",
          "一致性": "条件一致", "适用条件与冲突说明": "财政政策杠杆的有效性高度依赖预算约束是否收紧"},
         {"维度": "覆盖规则 vs 净效益规则", "静态/单期口径": "覆盖规则(coverage)：P-B00达2417满覆盖(37台/3000.15万首年)，高风险κ无识别力",
@@ -312,8 +312,8 @@ def _build_evidence_synthesis(
          "实验ID": "Q4-6", "关键假设": "θ=1, φ=1, g=0, 6年评价期", "量化数值": (f"净等待价值={dt_q6[(np.isclose(dt_q6['theta'],1.0))&(np.isclose(dt_q6['phi'],1.0))&(np.isclose(dt_q6['g'],0.0))&(dt_q6['pair']=='front_vs_wait')]['净等待价值'].iloc[0]:.2f}万" if not dt_q6.empty else "见Q4-6"), "证据强度": "强(全路径扫描一致)"},
         {"结论ID": "E05", "核心结论": "供给侧精准解锁定位精度(CF2)与非安全性能组合(CF7)突破技术瓶颈，比单纯增加需求侧资金更有效",
          "实验ID": "Q4-10", "关键假设": "问题一CF2/CF7门槛补齐", "量化数值": f"CF2覆盖+{cf2['覆盖2029']-b0['覆盖2029']:.1f}(盈亏平衡{be2['社会净效益增量']:.1f}万); CF7满覆盖+{cf7['覆盖2029']-b0['覆盖2029']:.1f}(净增益+{be7['社会净效益增量']:.1f}万)", "证据强度": "强(盈亏平衡显式界定)"},
-        {"结论ID": "E06", "核心结论": "三套代表方案中recommended/coverage_preferred跨情景最稳，low_cost单点最优但遇需求增长或参数冲击极易跌破底线",
-         "实验ID": "Q4-1, Q4-2, Q4-3", "关键假设": f"{n_det}确定性+{n_grid}网格+{n_ens}随机情景(共{n_rob_tot}情景)", "量化数值": ("; ".join(f"{r['scheme']}固定失效{r['fixed_fail_rate']*100:.1f}%" for _, r in sr_sp.iterrows()) if not sr_sp.empty else "见Q4-3"), "证据强度": "强"},
+        {"结论ID": "E06", "核心结论": "三套代表方案中GOV-35最终推荐与满覆盖方案固定执行较稳，low_cost单点最优但遇需求增长或参数冲击极易跌破底线",
+         "实验ID": "Q4-1, Q4-2, Q4-3", "关键假设": f"{n_det}确定性+{n_grid}网格+{n_ens}随机情景(共{n_rob_tot}情景)", "量化数值": ("; ".join(f"{r['scheme']}固定情景未通过率{r['fixed_fail_rate']*100:.1f}%" for _, r in sr_sp.iterrows()) if not sr_sp.empty else "见Q4-3"), "证据强度": "强"},
         {"结论ID": "E07", "核心结论": "高风险优先(κ)在紧预算+净效益口径下能提前保障R4/R5站点，但在coverage全饱和下被覆盖目标遮蔽",
          "实验ID": "Q4-9(L6)", "关键假设": "net口径 vs coverage口径", "量化数值": rk_str or "高风险硬下限178因S008不可行", "证据强度": "中(依赖决策规则)"},
     ]
@@ -369,7 +369,7 @@ def _build_evidence_synthesis(
         },
         {
             "建议编号": "P4", "建议标题": "严审压力冗余准入底线并嵌入单品/厂商占比≤35%反集中治理条款",
-            "计算证据": f"Q3+Q4-3：{n_rob_tot}情景压测中，low_cost(23台)固定失效率达{sr_sp.loc[sr_sp['scheme']=='low_cost','fixed_fail_rate'].iloc[0]*100:.1f}%，显著脆弱于recommended(36台，固定失效{sr_sp.loc[sr_sp['scheme']=='recommended','fixed_fail_rate'].iloc[0]*100:.1f}%)；同时针对基准推荐中R014占比72.2%(产品HHI=0.542)的集中隐患，Q3 GOV-35约束在覆盖零损失下仅增首年支出12.70万元(+0.43%)即使HHI降至0.252/0.253。",
+            "计算证据": f"Q3+Q4-3：{n_rob_tot}情景压测中，low_cost(23台)固定情景未通过率达{sr_sp.loc[sr_sp['scheme']=='low_cost','fixed_fail_rate'].iloc[0]*100:.1f}%，高于GOV-35最终推荐(36台，固定情景未通过率{sr_sp.loc[sr_sp['scheme']=='recommended','fixed_fail_rate'].iloc[0]*100:.1f}%)；该比例是既定情景集合中的未通过占比而非现实失效概率。同时针对未治理基准中R014占比72.2%(产品HHI=0.542)的集中隐患，Q3 GOV-35约束在覆盖零损失下仅增首年支出12.70万元(+0.43%)即使HHI降至0.252/0.253。",
             "作用机制": "贴近下限的单点最省方案缺乏需求波动缓冲余量；单一机型过度集中虽短期低价却放大停产断供与议价锁定风险。",
             "政策动作": "立项准入考核“任务+20%/产能0.85”抗压底线以淘汰极简方案，并在招标环节显式规定单品与单厂商台数占比不超过35%。",
             "预期影响与代价": "以+0.43%微增投入同时换取运营期抗冲击韧性与供应链多源安全保障。",
@@ -427,7 +427,10 @@ def _build_evidence_synthesis(
 def _make_figures(total_df: pd.DataFrame, frontier_df: pd.DataFrame, supply_df: pd.DataFrame) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
-        "font.sans-serif": ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "DejaVu Sans"],
+        "font.sans-serif": [
+            "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC",
+            "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans",
+        ],
         "axes.unicode_minus": False, "font.size": 9, "axes.grid": True, "grid.alpha": 0.25,
     })
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.4))

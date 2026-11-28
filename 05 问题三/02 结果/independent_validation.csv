@@ -1,6 +1,7 @@
 ﻿方案ID,分配行数,检查通过,错误
 balanced,34,True,
 coverage_preferred,34,True,
+final_recommended,35,True,
 low_cost,22,True,
 mid_risk_compromise,32,True,
 preference_combined,34,True,

@@ -128,11 +128,21 @@ def run_verification() -> dict[str, Any]:
     ], start=4):
         cfg = DynamicConfig(objective=obj, annual_quota=q, carryover_cap_share=cs, mip_rel_gap=1e-6, mip_abs_gap=1e-4, time_limit=150.0)
         dyn = DynamicInstance(base, cfg)
-        pp, _ = DynamicModel(dyn, cfg, use_dominance_pruning=True).solve()
-        pf, _ = DynamicModel(dyn, cfg, use_dominance_pruning=False).solve()
-        ok_eq = pp is not None and pf is not None and abs(pp["covered_2029"] - pf["covered_2029"]) < 1e-4 and abs(pp["npv_lifecycle"] - pf["npv_lifecycle"]) < 1e-2
+        pp, lp = DynamicModel(dyn, cfg, use_dominance_pruning=True).solve()
+        pf, lf = DynamicModel(dyn, cfg, use_dominance_pruning=False).solve()
+        lexicographic_ok = (
+            obj != "coverage"
+            or (lp.get("lexicographic_complete") is True and lf.get("lexicographic_complete") is True)
+        )
+        ok_eq = (
+            pp is not None and pf is not None and lexicographic_ok
+            and abs(pp["covered_2029"] - pf["covered_2029"]) < 1e-4
+            and abs(pp["npv_lifecycle"] - pf["npv_lifecycle"]) < 1e-2
+        )
         add(f"V0{idx_e}", "无损加速", f"{lbl}:剪枝与全量186弧最优解一致", ok_eq,
-            f"cov={pp['covered_2029']:.2f}/{pf['covered_2029']:.2f}, npv={pp['npv_lifecycle']:.4f}/{pf['npv_lifecycle']:.4f}")
+            f"cov={pp['covered_2029']:.2f}/{pf['covered_2029']:.2f}, "
+            f"npv={pp['npv_lifecycle']:.4f}/{pf['npv_lifecycle']:.4f}, "
+            f"lexicographic={lp.get('lexicographic_complete', False)}/{lf.get('lexicographic_complete', False)}")
 
     # 3. 静态压力与三方案稳健性检查
     if SR_DIR.exists():
@@ -157,9 +167,22 @@ def run_verification() -> dict[str, Any]:
             f"rows={len(mc)}, feasible_rate={mc['reopt_feasible'].mean():.4f}")
 
         sp = pd.read_csv(SR_DIR / "single_point_analysis.csv")
-        add("V10", "Q4-1/2/3", "三套代表方案稳健性对比完整且无NaN",
-            len(sp) == 3 and not sp.isna().any().any(),
-            f"schemes={sp['scheme'].tolist()}")
+        rob = pd.concat([
+            pd.read_csv(SR_DIR / name)
+            for name in ["robustness_deterministic.csv", "robustness_grid.csv", "robustness_ensemble.csv"]
+        ], ignore_index=True)
+        rec_rows = rob[rob["scheme"] == "recommended"]
+        rec_reopt = rec_rows[rec_rows["mode"] == "reopt"]
+        gov35_ok = bool(
+            len(rec_rows) == 884
+            and (rec_rows["max_product_share"] <= 0.35 + 1e-8).all()
+            and (rec_rows["max_manufacturer_share"] <= 0.35 + 1e-8).all()
+            and rec_reopt["solver_success"].all()
+            and (rec_reopt["solver_status"] == 0).all()
+        )
+        add("V10", "Q4-1/2/3", "三套代表方案完整且最终推荐固定/重优化均满足GOV-35",
+            len(sp) == 3 and not sp.isna().any().any() and gov35_ok,
+            f"schemes={sp['scheme'].tolist()}, recommended_rows={len(rec_rows)}, gov35_and_optimal={gov35_ok}")
 
     # 4. 动态优化与时机预测检查
     if DT_DIR.exists():

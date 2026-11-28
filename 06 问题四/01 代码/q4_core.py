@@ -169,7 +169,10 @@ def load_q3_representative_plans(ins: Instance | None = None) -> dict[str, dict[
     sidx = {s: i for i, s in enumerate(ins.sids)}
     pidx = {p: j for j, p in enumerate(ins.pids)}
     plans: dict[str, dict[str, Any]] = {}
-    for name in ["low_cost", "balanced", "recommended", "coverage_preferred", "single_cost_at_max_coverage"]:
+    for name in [
+            "low_cost", "balanced", "recommended", "final_recommended",
+            "coverage_preferred", "single_cost_at_max_coverage"
+        ]:
         alloc_path = Q3_SOLUTIONS / f"{name}_采购分配明细.csv"
         summ_path = Q3_SOLUTIONS / f"{name}_成本覆盖摘要.csv"
         if not alloc_path.exists():
@@ -180,6 +183,10 @@ def load_q3_representative_plans(ins: Instance | None = None) -> dict[str, dict[
             units[sidx[r["站点编号"]], pidx[r["产品编号"]]] += int(r["采购台数"])
         summary = pd.read_csv(summ_path, encoding="utf-8-sig").iloc[0].to_dict() if summ_path.exists() else {}
         plans[name] = {"name": name, "units": units, "alloc": alloc, "summary": summary}
+    if "final_recommended" in plans:
+        # 下游“recommended”统一指 GOV-35 最终采购建议；保留未治理基准供算法对照。
+        plans["recommended_ungoverned"] = plans["recommended"]
+        plans["recommended"] = plans["final_recommended"]
     return plans
 
 
@@ -580,6 +587,7 @@ class StaticModel:
         relax_envelope: bool = False,
         include_scene_shortfall: bool = False,
         use_dominance_pruning: bool = True,
+        concentration_limit: float | None = None,
     ):
         self.ins = ins
         self.sc = ins.sc
@@ -587,6 +595,10 @@ class StaticModel:
         proc_cap = 1e12 if relax_envelope else self.sc.procurement_cap
         om_cap = 1e12 if relax_envelope else self.sc.om_cap
 
+        # 单站支配剪枝只适用于无全网份额耦合的模型；GOV-35 下被支配弧可能
+        # 恰好承担分散单品/厂商份额的作用，因此治理模型强制保留全部合法弧。
+        if concentration_limit is not None:
+            use_dominance_pruning = False
         kept_arcs = nondominated_static_arcs(ins) if use_dominance_pruning else list(range(len(ins.arcs)))
         self.kept_arcs = kept_arcs
         site_kept: dict[int, list[int]] = {i: [] for i in range(len(ins.sids))}
@@ -662,6 +674,26 @@ class StaticModel:
         m.con(operating, ub=om_cap)
         if coverage_target > 0:
             m.con({self.h[i]: 1.0 for i in active_sites}, lb=float(coverage_target))
+        if concentration_limit is not None:
+            if not 0.0 < concentration_limit <= 1.0:
+                raise ValueError("concentration_limit 必须位于 (0, 1]")
+            # (1-rho)x_g-rho*sum_{h!=g}x_h<=0 等价于 x_g<=rho*sum_h x_h；
+            # 对全部产品与厂商同时施加，零采购和任意正整数采购均无需额外大 M。
+            rho = float(concentration_limit)
+            for j in range(len(ins.pids)):
+                m.con({
+                    self.x[k]: (1.0 - rho if ins.arcs[k][1] == j else -rho)
+                    for k in kept_arcs
+                }, ub=0.0)
+            for m_idx in range(len(ins.manufacturer_levels)):
+                m.con({
+                    self.x[k]: (
+                        1.0 - rho
+                        if ins.manufacturer_index[ins.arcs[k][1]] == m_idx
+                        else -rho
+                    )
+                    for k in kept_arcs
+                }, ub=0.0)
         self.annual_coefficients = annual
 
     def coverage_vector(self) -> np.ndarray:
@@ -752,7 +784,7 @@ def solve_static_min_cost_at(
     """在覆盖 >= coverage_target 约束下最小化首年支出。"""
     if coverage_target > ins.max_attainable_coverage + 1e-6:
         return None, {
-            "status": 1, "message": "Infeasible: target exceeds attainable site capacity", "success": False,
+            "status": 2, "message": "Infeasible: target exceeds attainable site capacity", "success": False,
             "objective": np.nan, "mip_gap": np.nan, "mip_node_count": 0, "seconds": 0.0, "n_vars": 0, "n_rows": 0,
         }
     model = StaticModel(
@@ -769,9 +801,15 @@ def solve_static_weighted(
     priority_scale: float,
     time_limit: float = 60.0,
     use_dominance_pruning: bool = True,
+    concentration_limit: float | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """求解问题三多目标加权规则的静态整数规划。"""
-    model = StaticModel(ins, include_scene_shortfall=True, use_dominance_pruning=use_dominance_pruning)
+    """求解问题三多目标加权规则的静态整数规划，可选单品/厂商台数占比上限。"""
+    model = StaticModel(
+        ins,
+        include_scene_shortfall=True,
+        use_dominance_pruning=use_dominance_pruning,
+        concentration_limit=concentration_limit,
+    )
     c = model.weighted_vector(weights, priority, scales, priority_scale)
     return model.solve(c, time_limit=time_limit)
 
@@ -1260,22 +1298,28 @@ def solve_dynamic_milp(
             best_cov = float(-log1["objective"])
             tol = max(1e-5, 1e-7 * abs(best_cov))
             cov_con = {h[e, i]: e_mult[e] for e in e_list for i in active_sites}
-            rem_t = max(5.0, cfg.time_limit - log1["seconds"])
+            # 每个求解阶段独立计时；第二阶段失败必须显式报错，不能静默
+            # 退回未完成成本精修的第一阶段解。
             res2, log2 = m.solve(
                 cost,
-                time_limit=rem_t,
+                time_limit=cfg.time_limit,
                 mip_rel_gap=cfg.mip_rel_gap,
                 mip_abs_gap=cfg.mip_abs_gap,
                 extra_cons=[(cov_con, best_cov - tol, np.inf)],
             )
-            if res2.x is None:
-                res, log = res1, log1
-            else:
-                res, log = res2, log2
-                log["stage1_coverage"] = best_cov
-                log["stage1_seconds"] = log1["seconds"]
-                log["stage1_status"] = log1["status"]
-                log["lexicographic"] = "coverage_then_cost"
+            if res2.x is None or not res2.success:
+                raise RuntimeError(
+                    "覆盖优先模型的第二阶段成本精修未完成，不能把第一阶段解"
+                    f"冒充字典序最优解：{log2['message']}"
+                )
+            res, log = res2, log2
+            log["stage1_coverage"] = best_cov
+            log["stage1_seconds"] = log1["seconds"]
+            log["stage1_status"] = log1["status"]
+            log["stage2_seconds"] = log2["seconds"]
+            log["stage2_status"] = log2["status"]
+            log["lexicographic"] = "coverage_then_cost"
+            log["lexicographic_complete"] = True
     else:
         raise ValueError(f"未知 objective: {obj_mode}")
 

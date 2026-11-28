@@ -30,7 +30,7 @@ Q3_DIR = CODE_DIR.parent
 RESULTS = Q3_DIR / "02 结果"
 PAPER = Q3_DIR / "03 论文使用的图和表"
 
-CJK_FONTS = ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -128,7 +128,7 @@ def build_fig4() -> dict:
     rep_markers = {
         "low_cost_85pct_attainable": ("低成本方案", "#2E7D32", "s", (680, 2010)),
         "mid_risk_compromise": ("中段高风险折中", "#7B2CBF", "D", (1520, 2235)),
-        "recommended": ("推荐/均衡方案", "#C62828", "*", (1900, 2560)),
+        "recommended": ("未治理算法基准", "#C62828", "*", (1900, 2560)),
         "coverage_preferred": ("满覆盖偏好", "#D95F02", "^", (2760, 2560)),
     }
     for exp_key, (label, color, marker, offset) in rep_markers.items():
@@ -238,7 +238,7 @@ def build_table5() -> dict:
     scheme_specs = [
         _from_rep(reps[reps["实验"] == "low_cost_85pct_attainable"].iloc[0], "低成本折中(low\\_cost)", f"HHI={float(reps[reps['实验'] == 'low_cost_85pct_attainable'].iloc[0]['hhi_product']):.3f}"),
         _from_rep(reps[reps["实验"] == "mid_risk_compromise"].iloc[0], "中段高风险折中(mid\\_risk)", f"HHI={float(reps[reps['实验'] == 'mid_risk_compromise'].iloc[0]['hhi_product']):.3f}"),
-        _from_rep(reps[reps["实验"] == "recommended"].iloc[0], "推荐/均衡方案(recommended)", f"与balanced同点,HHI={float(reps[reps['实验'] == 'recommended'].iloc[0]['hhi_product']):.3f}"),
+        _from_rep(reps[reps["实验"] == "recommended"].iloc[0], "未治理推荐/均衡基准(recommended)", f"与balanced同点,HHI={float(reps[reps['实验'] == 'recommended'].iloc[0]['hhi_product']):.3f}"),
         _from_rep(reps[reps["实验"] == "coverage_preferred"].iloc[0], "满覆盖偏好(coverage)", f"34站满覆盖,HHI={float(reps[reps['实验'] == 'coverage_preferred'].iloc[0]['hhi_product']):.3f}"),
         (
             "敏:24h站$\\ge$2台轮班(SHIFT-01)",
@@ -255,7 +255,7 @@ def build_table5() -> dict:
             f"成本+{float(shift_row['相对推荐首年成本变化']):.1f}万",
         ),
         (
-            "敏:单品/厂商$\\le$35\\%(GOV-35)",
+            "最终:单品/厂商$\\le$35\\%(GOV-35)",
             int(gov35_row["启用站数"]),
             int(gov35_row["总台数"]),
             float(gov35_row["覆盖任务量"]),
@@ -348,96 +348,68 @@ def build_table5() -> dict:
         "lrcrrrrl",
         ["方案/算法名称", "站/台数", "日覆盖量(覆盖率)", "首年支出(万)", "六年TCO(万)", "替代人力", "高风险覆盖", "特征/精确间隙"],
         tex_rows,
-        note=f"注：基准硬全覆盖不可行（S008/S030 无合法产品）；NSGA-II 展示近推荐覆盖代表点；512点小规模测试中穷举、HiGHS、GA 与贪心最大间隙={small_gap:.1e}。",
+        note=f"注：基准硬全覆盖不可行（S008/S030 无合法产品）；recommended仅作未治理算法对照，正式采购建议为GOV-35最终推荐；NSGA-II展示近推荐覆盖代表点；512点小规模测试中穷举、HiGHS、GA与贪心最大间隙={small_gap:.1e}。",
     )
     return {"id": "表5", "stem": "表5_代表性折中方案与算法性能对照", "csv_bytes": csv_path.stat().st_size, **tex_info}
 
 
 def build_table6() -> dict:
-    alloc = pd.read_csv(RESULTS / "representative_solutions" / "recommended_采购分配明细.csv")
-    prod_summary = pd.read_csv(RESULTS / "representative_solutions" / "recommended_采购汇总.csv")
-    summ = pd.read_csv(RESULTS / "representative_solutions" / "recommended_成本覆盖摘要.csv").iloc[0]
-    removal = pd.read_csv(RESULTS / "recommended_product_removal.csv")
-    price_pert = pd.read_csv(RESULTS / "recommended_price_perturbation.csv")
-
+    # 表6呈现正式采购建议（GOV-35）；表5仍保留未治理基准解用于精确算法对照。
+    alloc = pd.read_csv(RESULTS / "representative_solutions" / "final_recommended_采购分配明细.csv")
+    prod_summary = pd.read_csv(RESULTS / "representative_solutions" / "final_recommended_采购汇总.csv")
+    summ = pd.read_csv(RESULTS / "representative_solutions" / "final_recommended_成本覆盖摘要.csv").iloc[0]
     alloc = alloc.assign(产品有效产能=alloc["单台有效产能"] * alloc["采购台数"])
     by_prod = alloc.groupby("产品编号", as_index=False).agg(
         部署站点数=("站点编号", "nunique"),
-        涉及场景=("场景类别", lambda s: "、".join(dict.fromkeys(s.astype(str)))),
+        涉及场景=("场景类别", lambda x: "、".join(dict.fromkeys(x.astype(str)))),
         有效产能合计=("产品有效产能", "sum"),
         补贴后采购=("补贴后采购支出", "sum"),
         首年运维=("首年运维与电费", "sum"),
         六年TCO=("六年TCO_不含站点充电分摊", "sum"),
     )
     merged = prod_summary.merge(by_prod, on="产品编号", how="left")
-
-    rem_single = removal[removal["实验"] == "product_removal"].set_index("移除产品")
-    rem_joint = removal[removal["实验"] == "joint_product_removal"].iloc[0]
-
-    csv_rows = []
-    tex_rows = []
+    csv_rows, tex_rows = [], []
     for r in merged.itertuples(index=False):
-        rem_cost = float(rem_single.loc[r.产品编号, "成本变化"]) if r.产品编号 in rem_single.index else np.nan
-        rem_loss = float(rem_single.loc[r.产品编号, "覆盖损失"]) if r.产品编号 in rem_single.index else np.nan
-        rem_txt = f"缺口+{rem_loss:.0f}单, 成本{rem_cost:+.2f}万"
+        share = float(r.采购台数) / float(summ["total_units"])
+        share_txt = f"{share:.1%}"
         csv_rows.append({
-            "产品编号": r.产品编号,
-            "型号与机型": f"{r.产品型号}({r.机型类别})",
-            "采购台数": int(r.采购台数),
-            "部署站点数": int(r.部署站点数),
-            "涉及场景": r.涉及场景,
+            "产品编号": r.产品编号, "型号与机型": f"{r.产品型号}({r.机型类别})",
+            "采购台数": int(r.采购台数), "部署站点数": int(r.部署站点数), "涉及场景": r.涉及场景,
             "有效产能合计": round(float(r.有效产能合计), 2),
             "补贴后采购(万元)": round(float(r.补贴后采购), 2),
             "首年运维(万元)": round(float(r.首年运维), 3),
-            "六年TCO(万元)": round(float(r.六年TCO), 3),
-            "断供移除影响": rem_txt,
+            "六年TCO(万元)": round(float(r.六年TCO), 3), "采购台数占比": share_txt,
         })
         tex_rows.append([
-            f"{r.产品编号}({r.机型类别})",
-            str(int(r.采购台数)),
-            f"{r.涉及场景}({int(r.部署站点数)}站)",
-            f"{float(r.有效产能合计):.1f}",
-            f"{float(r.补贴后采购):.2f}",
-            f"{float(r.首年运维):.3f}",
-            f"{float(r.六年TCO):.3f}",
-            rem_txt,
+            f"{r.产品编号}({r.机型类别})", str(int(r.采购台数)),
+            f"{r.涉及场景}({int(r.部署站点数)}站)", f"{float(r.有效产能合计):.1f}",
+            f"{float(r.补贴后采购):.2f}", f"{float(r.首年运维):.3f}",
+            f"{float(r.六年TCO):.3f}", share_txt.replace("%", "\\%"),
         ])
-
     infra_cost = float(summ["station_cost"] + summ["charger_cost"])
     tex_rows.append(["\\midrule"])
     tex_rows.append([
-        "全网合计(推荐方案)",
-        str(int(summ["total_units"])),
+        "全网合计(GOV-35最终推荐)", str(int(summ["total_units"])),
         f"启用{int(summ['active_sites'])}站/{int(summ['total_chargers'])}桩(配套{infra_cost:.0f}万)",
-        f"覆盖{summ['covered_tasks']:.1f}/2467",
-        f"{float(summ['net_purchase']):.2f}",
-        f"{float(summ['first_om']):.3f}",
-        f"{float(summ['tco6']):.3f}",
+        f"覆盖{summ['covered_tasks']:.1f}/2467", f"{float(summ['net_purchase']):.2f}",
+        f"{float(summ['first_om']):.3f}", f"{float(summ['tco6']):.3f}",
         f"首年总支出{float(summ['annual_cost']):.3f}万",
     ])
-
     csv_path = PAPER / "表6_推荐采购分配方案汇总与抗断供检验.csv"
     pd.DataFrame(csv_rows).to_csv(csv_path, index=False, encoding="utf-8-sig")
-
-    all_up = price_pert[(price_pert["扰动对象"] == "全部产品") & (price_pert["价格系数"] > 1.0)].iloc[0]
-    all_dn = price_pert[(price_pert["扰动对象"] == "全部产品") & (price_pert["价格系数"] < 1.0)].iloc[0]
-    gov = pd.read_csv(RESULTS / "governance_and_shift_sensitivity.csv")
-    gov35 = gov[gov["实验ID"] == "GOV-35"].iloc[0]
     note = (
-        f"注：各行六年TCO不含站点改造与充电桩合计 {infra_cost:.1f} 万元（全网合计含该配套）；"
-        f"以36台推荐方案为统一基准重优化，联合移除 {rem_joint['移除产品']} 后覆盖损失={rem_joint['覆盖损失']:.0f}单、年成本变化{rem_joint['成本变化']:+.2f}万元；"
-        f"单品/厂商占比$\\le$35\\%治理约束下首年支出变化{gov35['相对推荐首年成本变化']:+.2f}万元且产品HHI由{float(summ['hhi_product']):.3f}降至{float(gov35['产品HHI']):.3f}；"
-        f"全网单价$\\pm$15\\%扰动下推荐首年成本区间为 [{all_dn['annual_cost']:.2f}, {all_up['annual_cost']:.2f}] 万元。"
+        f"注：本表为GOV-35最终采购建议，单一产品与单一厂商台数占比均不超过35\\%；"
+        f"各行六年TCO不含站点改造与充电桩合计 {infra_cost:.1f} 万元（全网合计含该配套）。"
+        f"相对未治理基准协同解，覆盖量保持{float(summ['covered_tasks']):.1f}单/日不变，首年支出增加12.70万元，"
+        f"产品/厂商HHI分别为{float(summ['hhi_product']):.3f}/{float(summ['hhi_manufacturer']):.3f}。"
+        "原未治理基准的单品及联合断供重优化结果仍保留于02结果目录，不与本表最终配置混用。"
     )
     tex_info = write_booktabs_tex(
-        PAPER / "表6_推荐采购分配方案汇总与抗断供检验.tex",
-        "lrlrrrrl",
-        ["产品(机型)", "台数", "部署场景(站数)", "有效产能", "净采购(万)", "首年运维(万)", "六年TCO(万)", "单品断供重优化影响"],
-        tex_rows,
-        note=note,
+        PAPER / "表6_推荐采购分配方案汇总与抗断供检验.tex", "lrlrrrrl",
+        ["产品(机型)", "台数", "部署场景(站数)", "有效产能", "净采购(万)", "首年运维(万)", "六年TCO(万)", "台数占比"],
+        tex_rows, note=note,
     )
     return {"id": "表6", "stem": "表6_推荐采购分配方案汇总与抗断供检验", "csv_bytes": csv_path.stat().st_size, **tex_info}
-
 
 def build_all() -> dict:
     setup_style()

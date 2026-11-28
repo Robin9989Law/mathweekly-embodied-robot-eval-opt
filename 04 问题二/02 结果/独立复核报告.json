@@ -62,14 +62,14 @@
   "metrics": {
     "top15_probability_max_error": 0.0,
     "top5_probability_max_error": 0.0,
-    "random_weight_reproduction_max_error": 2.7755575615628914e-16,
+    "random_weight_reproduction_max_error": 3.3306690738754696e-16,
     "model_spearman_max_error": 1.1102230246251565e-16,
     "adaptation_coverage_max_error": 5.551115123125783e-17,
     "adaptation_mean_max_error": 5.551115123125783e-17,
     "adaptation_median_max_error": 0.0,
     "adaptation_q20_max_error": 5.551115123125783e-17,
-    "independent_weight_max_error": 9.228728892196614e-16,
-    "independent_unified_score_max_error": 3.517186542012496e-13,
+    "independent_weight_max_error": 9.26342336171615e-16,
+    "independent_unified_score_max_error": 3.588240815588506e-13,
     "vikor_top17_distinct_R": 14
   }
 }

@@ -1025,7 +1025,10 @@ def run_q4_8(logger: logging.Logger) -> dict[str, Any]:
 def _make_figures() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({
-        "font.sans-serif": ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "DejaVu Sans"],
+        "font.sans-serif": [
+            "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC",
+            "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans",
+        ],
         "axes.unicode_minus": False, "font.size": 9, "axes.grid": True, "grid.alpha": 0.25,
     })
     df5 = pd.read_csv(RESULT / "q4_5_策略逐年明细.csv")
