@@ -1,2 +1,2 @@
 ﻿model,status,message,seconds,empty_sites,empty_site_ids,certificate
-清洗版数据硬全覆盖,2,The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None),0.0014485829888144508,2,S008、S030,2站（S008、S030）各自的所有产品组合均禁配，故对应站h_i=0<D_i；求解器状态仅作独立复核
+清洗版数据硬全覆盖,2,The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None),0.002241179999941778,2,S008、S030,2站（S008、S030）各自的所有产品组合均禁配，故对应站h_i=0<D_i；求解器状态仅作独立复核

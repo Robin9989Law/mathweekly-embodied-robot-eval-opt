@@ -41,7 +41,7 @@ SR_DIR = RESULT_ROOT / "stress_robustness"
 DT_DIR = RESULT_ROOT / "dynamic_timing"
 PE_DIR = RESULT_ROOT / "policy_evidence"
 
-CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -111,7 +111,7 @@ def build_fig5() -> dict[str, Any]:
     """图5：2×2 高密度综合图（灵敏度与失效边界 / 紧预算分阶段滚动 / 等待价值分解 / 需求vs供给解锁）。"""
     price_df = pd.read_csv(SR_DIR / "scan_uniform_price.csv")
     rob_grid = pd.read_csv(SR_DIR / "robustness_grid.csv")
-    df5_y = pd.read_csv(DT_DIR / "q4_5_策略逐年明细.csv")
+    df4_y = pd.read_csv(DT_DIR / "q4_4_基准方案_逐年明细.csv")
     df6_dec = pd.read_csv(DT_DIR / "q4_6_等待价值分解.csv")
     fr_df = pd.read_csv(PE_DIR / "q4_10_需求侧_额度覆盖前沿.csv")
     sup_df = pd.read_csv(PE_DIR / "q4_10_供给侧_技术维度.csv")
@@ -121,7 +121,7 @@ def build_fig5() -> dict[str, Any]:
     # (a) 固定原方案在任务增长下的底线缺口 & 单价核心区间（叠加双角度稳健对照）
     for sch, col, lbl in [
         ("low_cost", "#2E7D32", "低成本方案 (23台)"),
-        ("recommended", "#C62828", "GOV-35最终推荐 (36台)"),
+        ("recommended", "#C62828", "正式推荐(双班+35%)"),
         ("coverage_preferred", "#1565C0", "满覆盖偏好方案 (37台)"),
     ]:
         sub_t = rob_grid[(rob_grid["scan_param"] == "任务量系数") & (rob_grid["scheme"] == sch) & (rob_grid["mode"] == "fixed")].sort_values("scan_val")
@@ -137,13 +137,19 @@ def build_fig5() -> dict[str, Any]:
     ax1.set_ylabel("低于各自覆盖底线缺口 (单/日)")
     ax1.legend(loc="upper left")
 
-    # (b) 紧预算（1200 万/年, g=5%）下四类采购策略逐年覆盖
-    sub5 = df5_y[(df5_y["年度额度"] == 1200.0) & (np.isclose(df5_y["需求增长"], 0.05))]
-    colors = {"一次性采购": "#8D6E63", "逐年独立静态": "#F57C00", "滚动优化_净效益": "#1565C0", "滚动优化_纯成本": "#2E7D32"}
-    for st in sub5["策略"].unique():
-        s = sub5[sub5["策略"] == st].sort_values("年份")
-        ax2.plot(s["年份"], s["有效覆盖"], marker="o", lw=2.0, color=colors.get(st, "#333333"), label=st)
-    ax2.set_title("(b) 紧预算(1200万/年, g=5%)跨期滚动分阶段覆盖")
+    # (b) 与表7下半部同一套正式滚动口径
+    colors = {
+        "正式滚动_双班35%_g8%_人工上涨": "#1565C0",
+        "对照_2027一次买齐正式方案": "#8D6E63",
+        "紧预算滚动_1200万_同一规则": "#F57C00",
+    }
+    sub5 = df4_y if "方案" in df4_y.columns else df5_y
+    for st, col in colors.items():
+        s = sub5[sub5["方案"] == st].sort_values("年份")
+        if s.empty:
+            continue
+        ax2.plot(s["年份"], s["有效覆盖"], marker="o", lw=2.0, color=col, label=st.replace("_", " "))
+    ax2.set_title("(b) 表7同一口径：双班+35%，人工上涨，需求年增8%")
     ax2.set_xticks([2027, 2028, 2029])
     ax2.set_ylabel("有效覆盖任务量 (单/日)")
     ax2.legend()
@@ -241,7 +247,7 @@ def build_tables() -> list[dict[str, Any]]:
             f"固定未通过{r['fixed_fail_rate']*100:.1f}%",
             f"重优未通过{r['reopt_fail_rate']*100:.1f}%",
             f"未变{r['reopt_structure_unchanged_rate']*100:.1f}%",
-            "单点脆弱" if r["scheme"] == "low_cost" else "跨情景稳健",
+            "单点脆弱" if r["scheme"] == "low_cost" else ("正式方案压力更高" if r["scheme"] == "recommended" else "满覆盖对照"),
         ])
 
     t7_rows.append([r"\midrule"])
@@ -253,7 +259,7 @@ def build_tables() -> list[dict[str, Any]]:
             f"{r['当年现金支出']:.2f}",
             f"净购{r['净采购支出']:.2f}",
             f"结转{r['结转流出']:.2f}",
-            f"过期{r['过期额度']:.2f}",
+            (f"预备金{r['过期额度']:.2f}" if str(r["方案"]).startswith("正式滚动") else f"过期{r['过期额度']:.2f}"),
             "近期部署" if int(r["年份"]) <= 2028 else "远期收官",
         ])
 
@@ -269,7 +275,7 @@ def build_tables() -> list[dict[str, Any]]:
         "llrrrrrl",
         [_tex_escape(h) for h in headers7],
         t7_tex_rows,
-        note=_tex_escape("注：上半部对比GOV-35最终推荐与重优化响应（箭头前为固定事后表现，箭头后为重优化）；L1为两种台数矩阵对应元素绝对差之和，同成本同覆盖的替代最优结构也可能使L1非零。情景未通过率仅指既定压力情景集合中的未通过占比，不是现实失效概率；下半部为2027—2029分阶段滚动采购明细（括号内为新购/期末存量台数）。"),
+        note=_tex_escape("注：上半部对比正式推荐（双班且份额不超过35%）与重优化。情景未通过率只是既定情景集合中的比例。下半部与图5(b)是同一套正式滚动：人工系数1.08/1.17，需求年增8%。正式滚动行的预备金是按每年4000建议额度算下来没用完的部分，基准方案把它留给备机已购之后的技术攻关和需求上修，不把它写成方案失效。"),
     )
     tables_meta.append({"id": "表7", "stem": "表7_压力稳健性与2027至2029分阶段滚动采购明细", **m7})
 

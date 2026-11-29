@@ -29,7 +29,7 @@ Q1_DIR = CODE_DIR.parent
 RESULTS = Q1_DIR / "02 结果"
 PAPER = Q1_DIR / "03 论文使用的图和表"
 
-CJK_FONTS = ["Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -605,6 +605,73 @@ def build_table2() -> dict:
     return {"id": "表2", "stem": "表2_七类场景需求结构与量化缺口清单", "csv_bytes": csv_path.stat().st_size, **tex_info}
 
 
+def build_question_role_table() -> dict:
+    """题目点名的三类与全部产品的直接对照，不另把常规均衡当成第四个题目类别。"""
+    price = pd.read_csv(RESULTS / "q1_price_baseline_48.csv")
+    gap = pd.read_csv(RESULTS / "q1_gap_station_detail.csv")
+
+    def question_role(role: str) -> str:
+        if role == "特种专用":
+            return "特种专用"
+        if role == "旗舰型":
+            return "旗舰型"
+        return "性价比主力"
+
+    price = price.copy()
+    price["题目三类"] = price["role"].map(question_role)
+    price["主力细分"] = np.where(
+        price["role"].eq("性价比主力"),
+        "高性价比子集",
+        np.where(price["role"].eq("常规均衡"), "基本盘", "—"),
+    )
+    order = ["旗舰型", "性价比主力", "特种专用"]
+    rows = []
+    tex_rows = []
+    for role in order:
+        part = price.loc[price["题目三类"] == role].sort_values("产品编号")
+        ids = "、".join(part["产品编号"].tolist())
+        detail = ""
+        if role == "性价比主力":
+            core = part.loc[part["主力细分"] == "高性价比子集", "产品编号"].tolist()
+            base = part.loc[part["主力细分"] == "基本盘", "产品编号"].tolist()
+            detail = f"高性价比子集{'、'.join(core)}；基本盘{'、'.join(base)}"
+        rows.append({
+            "题目类别": role,
+            "款数": int(len(part)),
+            "产品编号": ids,
+            "判定": {
+                "旗舰型": "非特种，且性能指数达到全样本上三分位",
+                "性价比主力": "非特种且未达旗舰；其中高性价比子集为原性价比主力，其余为基本盘",
+                "特种专用": "履带特种或防爆认证",
+            }[role],
+            "细分": detail,
+        })
+        tex_rows.append([role, str(len(part)), ids, detail if detail else "—"])
+
+    high = gap.loc[gap["是否高需求站点"] == 1]
+    high_gap = high.loc[high["任务缺口G_i(单/日)"] > 0, "站点编号"].tolist()
+    gap_note = "无" if not high_gap else "、".join(map(str, high_gap))
+    out = pd.DataFrame(rows)
+    csv_path = PAPER / "表1b_题目三类与产品对照.csv"
+    out.to_csv(csv_path, index=False, encoding="utf-8-sig")
+    tex_body = []
+    for row, tex in zip(rows, tex_rows):
+        body = tex[2] if not row["细分"] else f"{tex[2]}。{row['细分']}"
+        tex_body.append([tex[0], tex[1], body])
+    tex_info = write_booktabs_tex(
+        PAPER / "表1b_题目三类与产品对照.tex",
+        "llp{11.2cm}",
+        ["题目类别", "款数", "产品编号"],
+        tex_body,
+        note=(
+            "注：三类覆盖全部48款。聚类四簇描述技术形态，不代替本表。"
+            f"高需求站点（原标记9站）的结构性缺口为{gap_note}；"
+            "全网缺口只在低任务量的S008与S030。"
+        ),
+    )
+    return {"id": "表1b", "stem": "表1b_题目三类与产品对照", "csv_bytes": csv_path.stat().st_size, **tex_info}
+
+
 def build_all() -> dict:
     setup_style()
     clean_paper_dir()
@@ -614,7 +681,7 @@ def build_all() -> dict:
         "problem": "问题一",
         "source_results_dir": str(RESULTS.relative_to(Q1_DIR.parent)),
         "figures": [build_fig1(data_path), build_fig2()],
-        "tables": [build_table1(), build_table2()],
+        "tables": [build_table1(), build_question_role_table(), build_table2()],
     }
     (PAPER / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest

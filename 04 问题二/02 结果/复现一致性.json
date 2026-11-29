@@ -1,16 +1,16 @@
 {
   "task_id": "MATHWEEKLY-SOLVE-20261127-01",
-  "generated_at": "2026-11-27T20:15:08.164507+00:00",
+  "generated_at": "2026-11-29T03:10:51.936604+00:00",
   "input_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
   "all_passed": true,
   "files": [
     {
       "file": "基准48款统一排序.csv",
-      "sha256": "d7d6b574837e128de18e410358621494b1df2630986c94a8ca7ab40dd5c3cdfa"
+      "sha256": "1510b48f21a017e8cdc83bf96cd0a6ce83e5f6ac1de5e4f4c29b8d5b4ab22950"
     },
     {
       "file": "全局前15.csv",
-      "sha256": "4b6749fd88c6d086c3bf39d57f5fb11cf7e539a707f21d6dfa5d148c2ff0c111"
+      "sha256": "5fde8c9d003235d141dd15df82f28c5d55bc1878aba3e870356e991f610aec59"
     },
     {
       "file": "随机权重排名区间与前15概率.csv",
@@ -22,7 +22,7 @@
     },
     {
       "file": "七场景完整排名.csv",
-      "sha256": "a794c0cf73258bb3816d43f3252a9faab9e2139a08d015aa4c09e576ca0cb0d2"
+      "sha256": "abc93af6222959260bf65d4fb3b8d5dacf776cf74a9ced3b8fe95fc5b0e42ed0"
     },
     {
       "file": "单权重扰动摘要.csv",

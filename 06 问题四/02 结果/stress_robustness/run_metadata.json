@@ -11,6 +11,6 @@
   "quick": false,
   "n_monte_carlo": 1000,
   "n_robust_ensemble": 300,
-  "elapsed_seconds": 446.17,
-  "python": "3.12.12"
+  "elapsed_seconds": 245.27,
+  "python": "3.12.3"
 }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +11,8 @@ import pandas as pd
 CODE_DIR = Path(__file__).resolve().parent
 Q2_DIR = CODE_DIR.parent
 ROOT_DIR = Q2_DIR.parent
+sys.path.insert(0, str(ROOT_DIR / "05 问题三" / "01 代码"))
+from solve_q3 import Instance
 RESULT_DIR = Q2_DIR / "02 结果"
 PAPER_DIR = Q2_DIR / "03 论文使用的图和表"
 DATA_PATH = ROOT_DIR / "01 数据" / "cleaned" / "附件1-4数据_清洗版.xlsx"
@@ -49,6 +52,19 @@ def main() -> None:
         checks[f"{model}_rank_complete"] = set(baseline[f"rank_{model}"]) == set(range(1, 49))
         checks[f"{model}_rank_recomputed"] = np.array_equal(stable_ranks(baseline[f"score_{model}"]), baseline[f"rank_{model}"].to_numpy())
     checks["top15_exact_and_ordered"] = len(top15) == 15 and top15["product_id"].tolist() == baseline.nsmallest(15, "unified_rank")["product_id"].tolist()
+    shortlist = read("可部署采购短名单.csv")
+    blocked = read("技术前15中当前不可部署.csv")
+    ins = Instance.from_excel()
+    ordered = baseline.sort_values("product_id")
+    counted = np.array([
+        int(ins.feasible_matrix[:, ins.pids.index(pid)].sum())
+        for pid in ordered["product_id"]
+    ])
+    checks["deployable_site_count_matches_q3_arcs"] = np.array_equal(ordered["deployable_site_count"].to_numpy(), counted)
+    deployable_ids = baseline.loc[baseline["deployable_site_count"] > 0].sort_values(["unified_rank", "product_id"])["product_id"].tolist()
+    checks["procurement_shortlist_is_all_deployable"] = shortlist["product_id"].tolist() == deployable_ids and bool((shortlist["deployable_site_count"] > 0).all())
+    tech_blocked = baseline.loc[(baseline["unified_rank"] <= 15) & (baseline["deployable_site_count"] == 0)].sort_values("unified_rank")["product_id"].tolist()
+    checks["technical_top15_blocked_listed"] = blocked["product_id"].tolist() == tech_blocked and len(blocked) > 0
 
     random_rankings = read("随机权重完整排名.csv.gz")
     random_summary = read("随机权重排名区间与前15概率.csv").set_index("product_id").sort_index()

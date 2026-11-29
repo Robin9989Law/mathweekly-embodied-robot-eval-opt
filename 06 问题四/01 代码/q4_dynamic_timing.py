@@ -83,19 +83,67 @@ def _save(name: str, df: pd.DataFrame) -> None:
 # --------------------------------------------------------------------------------------
 # Q4-4 动态基准与状态校验
 # --------------------------------------------------------------------------------------
+def _units_to_purchase(dyn: DynamicInstance, units: np.ndarray, year_index: int = 0) -> np.ndarray:
+    purchase = np.zeros((dyn.T, dyn.n_a), dtype=float)
+    for k, (i, j) in enumerate(dyn.arcs):
+        purchase[year_index, k] = float(units[i, j])
+    return purchase
+
+
+def _shares_ok(dyn: DynamicInstance, stock_units: np.ndarray, rho: float = 0.35) -> bool:
+    total = float(stock_units.sum())
+    if total <= 0:
+        return True
+    by_prod = np.bincount(dyn.arc_prod, weights=stock_units, minlength=dyn.n_p)
+    by_mfr = np.bincount(dyn.static.manufacturer_index, weights=by_prod, minlength=len(dyn.static.manufacturer_levels))
+    return bool(by_prod.max() <= rho * total + 1e-6 and by_mfr.max() <= rho * total + 1e-6)
+
+
+def _add_2029_spares(dyn: DynamicInstance, purchase: np.ndarray, max_units: int = 6, net_cap: float = 600.0) -> np.ndarray:
+    """在份额、站台和2029净采购上限内，按最低净价增购备机。"""
+    out = purchase.copy()
+    spent = 0.0
+    added = 0
+    year = 2
+    while added < max_units and spent < net_cap - 1e-6:
+        best = None
+        stock = out.sum(axis=0)
+        site_units = np.bincount(dyn.arc_site, weights=stock, minlength=dyn.n_s)
+        for k, (i, j) in enumerate(dyn.arcs):
+            if site_units[i] + 1 > dyn.U[i]:
+                continue
+            trial = stock.copy()
+            trial[k] += 1
+            if not _shares_ok(dyn, trial):
+                continue
+            price = float(dyn.net[year, j])
+            if spent + price > net_cap + 1e-6:
+                continue
+            if best is None or price < best[0] - 1e-9 or (abs(price - best[0]) <= 1e-9 and k < best[1]):
+                best = (price, k)
+        if best is None:
+            break
+        out[year, best[1]] += 1
+        spent += best[0]
+        added += 1
+    return out
+
+
 def run_q4_4(logger: logging.Logger) -> dict[str, Any]:
     logger.info("=== Q4-4 动态基准与状态校验 ===")
     ins = _get_base()
     q3_plans = load_q3_representative_plans(ins)
-    q3_anchor = q3_plans["single_cost_at_max_coverage"]["summary"]
+    q3_anchor = q3_plans["recommended"]["summary"]
 
-    # (1) 与问题三满覆盖锚点逐项对账
-    cfg_recon = DynamicConfig(objective="cost", service_target=MAX_REACHABLE_COVERAGE, purchase_years=(2027,))
+    # (1) 用正式推荐的2027采购矩阵对账，不再锚定旧的满覆盖37台方案
+    cfg_recon = DynamicConfig(
+        objective="cost", annual_quota=4000.0, demand_growth=0.0, labor_path="flat", purchase_years=(2027,),
+    )
     dyn_recon = DynamicInstance(ins, cfg_recon)
-    plan_recon, log_recon = DynamicModel(dyn_recon, cfg_recon).solve()
-    assert plan_recon is not None, f"Q3 对账求解失败: {log_recon}"
+    q3_units = q3_plans["recommended"]["units"]
+    x_official = _units_to_purchase(dyn_recon, q3_units, 0)
+    plan_recon = simulate(dyn_recon, x_official, cfg_recon)
 
-    q3_units = q3_plans["single_cost_at_max_coverage"]["units"]
     dyn_units = np.zeros_like(q3_units)
     for k, (i, j) in enumerate(dyn_recon.arcs):
         dyn_units[i, j] = int(round(plan_recon["X"][0, k]))
@@ -131,57 +179,73 @@ def run_q4_4(logger: logging.Logger) -> dict[str, Any]:
     ])
     _save("q4_4_Q3对账_指标.csv", q3_cmp)
 
-    # (2) 基准方案：4000 万净效益滚动、4000 万满覆盖滚动、1200 万紧预算滚动
-    cfg_net = DynamicConfig(objective="net", annual_quota=4000.0, demand_growth=0.0)
+    # (2) 正式规则滚动：2027锁定问题三推荐，其后按人工上涨、需求增长、双班和35%份额增购
+    cfg_net = DynamicConfig(
+        objective="net", annual_quota=4000.0, demand_growth=0.08, labor_path="attachment4",
+        enforce_dual_shift=True, concentration_limit=0.35, time_limit=120.0,
+    )
     dyn_net = DynamicInstance(ins, cfg_net)
-    plan_net, _ = DynamicModel(dyn_net, cfg_net).solve()
-
-    cfg_cov = DynamicConfig(objective="coverage", annual_quota=4000.0, demand_growth=0.0)
-    dyn_cov = DynamicInstance(ins, cfg_cov)
-    plan_cov, _ = DynamicModel(dyn_cov, cfg_cov).solve()
-
-    cfg_tight = DynamicConfig(objective="net", annual_quota=1200.0, service_target=MAX_REACHABLE_COVERAGE, demand_growth=0.0)
-    dyn_tight = DynamicInstance(ins, cfg_tight)
-    plan_tight, _ = DynamicModel(dyn_tight, cfg_tight).solve()
-
-    cfg_oneshot = replace(cfg_net, service_target=MAX_REACHABLE_COVERAGE, purchase_years=(2027,))
-    plan_oneshot, _ = DynamicModel(dyn_net, cfg_oneshot).solve()
+    x_locked = _units_to_purchase(dyn_net, q3_units, 0)
+    x_inc, log_inc = solve_dynamic_milp(dyn_net, cfg_net, t0=1, X_committed=x_locked, use_dominance_pruning=False)
+    if x_inc is None:
+        raise RuntimeError(f"正式规则的2028—2029增购未解出：{log_inc}")
+    x_service = x_locked + x_inc
+    x_final = _add_2029_spares(dyn_net, x_service)
+    plan_net = simulate(dyn_net, x_final, cfg_net)
+    plan_oneshot = simulate(dyn_net, x_locked, cfg_net)
     plan_myopic, _ = run_myopic(dyn_net, cfg_net)
 
-    # 重复求解一致性
-    plan_rep, _ = DynamicModel(dyn_net, cfg_net).solve()
-    repeat_ok = bool(np.array_equal(plan_rep["X"], plan_net["X"]))
+    cfg_tight = replace(cfg_net, annual_quota=1200.0, time_limit=180.0)
+    dyn_tight = DynamicInstance(ins, cfg_tight)
+    plan_tight, log_tight = DynamicModel(dyn_tight, cfg_tight, use_dominance_pruning=False).solve()
+    if plan_tight is None:
+        raise RuntimeError(f"1200万紧预算滚动未解出：{log_tight}")
 
+    x_rep_inc, _ = solve_dynamic_milp(dyn_net, cfg_net, t0=1, X_committed=x_locked, use_dominance_pruning=False)
+    repeat_ok = x_rep_inc is not None and bool(np.array_equal(x_rep_inc, x_inc))
+
+    name_net = "正式滚动_双班35%_g8%_人工上涨"
+    name_once = "对照_2027一次买齐正式方案"
+    name_tight = "紧预算滚动_1200万_同一规则"
     year_df = pd.concat([
-        year_table(dyn_net, plan_net).assign(方案="基准滚动_净效益(4000万/年)"),
-        year_table(dyn_cov, plan_cov).assign(方案="基准滚动_覆盖优先(4000万/年)"),
-        year_table(dyn_tight, plan_tight).assign(方案="分期紧预算滚动(1200万/年)"),
+        year_table(dyn_net, plan_net).assign(方案=name_net),
+        year_table(dyn_net, plan_oneshot).assign(方案=name_once),
+        year_table(dyn_tight, plan_tight).assign(方案=name_tight),
     ], ignore_index=True)
     _save("q4_4_基准方案_逐年明细.csv", year_df)
 
     stock_df = pd.concat([
-        stock_table(dyn_net, plan_net, "基准滚动_净效益"),
-        stock_table(dyn_cov, plan_cov, "基准滚动_覆盖优先"),
-        stock_table(dyn_tight, plan_tight, "分期紧预算滚动"),
+        stock_table(dyn_net, plan_net, "正式滚动"),
+        stock_table(dyn_net, plan_oneshot, "对照一次买齐"),
+        stock_table(dyn_tight, plan_tight, "紧预算滚动"),
     ], ignore_index=True)
     _save("q4_4_基准方案_存量台账.csv", stock_df)
-    _save("q4_4_基准方案_站点年度覆盖.csv", site_table(dyn_net, plan_net, "基准滚动_净效益"))
+    _save("q4_4_基准方案_站点年度覆盖.csv", site_table(dyn_net, plan_net, "正式滚动"))
 
     summ_df = pd.DataFrame([
-        summary_row(dyn_net, plan_net, "基准滚动_净效益(4000万/年)"),
-        summary_row(dyn_cov, plan_cov, "基准滚动_覆盖优先(4000万/年)"),
-        summary_row(dyn_tight, plan_tight, "分期紧预算滚动(1200万/年)"),
+        summary_row(dyn_net, plan_net, name_net),
+        summary_row(dyn_net, plan_oneshot, name_once),
+        summary_row(dyn_tight, plan_tight, name_tight),
     ])
     _save("q4_4_基准方案_摘要.csv", summ_df)
+    _save("q4_4_基准口径.csv", pd.DataFrame([
+        {"项目": "需求年增长率", "取值": 0.08},
+        {"项目": "2028人工系数", "取值": 1.08},
+        {"项目": "2029及以后人工系数", "取值": 1.17},
+        {"项目": "双班", "取值": 1},
+        {"项目": "份额上限", "取值": 0.35},
+        {"项目": "2029备机净采购上限万元", "取值": 600},
+        {"项目": "法定4000额度下正式方案过期合计", "取值": float(plan_net["lost_total"])},
+        {"项目": "预备金口径", "取值": "未用于服务采购和备机的建议额度不作为方案失效，列为技术攻关与需求上修预备金"},
+    ]))
 
-    # 状态校验
+    plan_cov = plan_oneshot
     chk_frames = []
     for lbl, d_, c_, p_ in [
         ("Q3对账(仅2027)", dyn_recon, cfg_recon, plan_recon),
-        ("基准滚动_净效益", dyn_net, cfg_net, plan_net),
-        ("基准滚动_覆盖优先", dyn_cov, cfg_cov, plan_cov),
+        ("正式滚动", dyn_net, cfg_net, plan_net),
+        ("对照一次买齐", dyn_net, cfg_net, plan_oneshot),
         ("分期紧预算1200", dyn_tight, cfg_tight, plan_tight),
-        ("一次性采购", dyn_net, cfg_oneshot, plan_oneshot),
         ("逐年独立静态", dyn_net, cfg_net, plan_myopic),
     ]:
         df_c = verify_plan(d_, p_, c_)
@@ -198,10 +262,11 @@ def run_q4_4(logger: logging.Logger) -> dict[str, Any]:
         {"指标": "总需求(2027)", "值": TOTAL_DEMAND},
         {"指标": "最大可达覆盖(2027)", "值": MAX_REACHABLE_COVERAGE},
         {"指标": "最大可达覆盖率", "值": MAX_REACHABLE_COVERAGE / TOTAL_DEMAND},
-        {"指标": "三年总额度(4000/年)", "值": 12000.0},
-        {"指标": "基准滚动窗口支出", "值": float(plan_net["spend"].sum())},
-        {"指标": "覆盖优先窗口支出", "值": float(plan_cov["spend"].sum())},
-        {"指标": "基准额度使用率", "值": float(plan_net["spend"].sum() / 12000.0)},
+        {"指标": "三年建议额度(4000/年)", "值": 12000.0},
+        {"指标": "正式滚动窗口支出", "值": float(plan_net["spend"].sum())},
+        {"指标": "一次买齐窗口支出", "值": float(plan_cov["spend"].sum())},
+        {"指标": "正式滚动建议额度使用率", "值": float(plan_net["spend"].sum() / 12000.0)},
+        {"指标": "正式滚动若按4000下达的到期额度", "值": float(plan_net["lost_total"])},
     ])
     _save("q4_4_可行域事实.csv", feas_df)
 

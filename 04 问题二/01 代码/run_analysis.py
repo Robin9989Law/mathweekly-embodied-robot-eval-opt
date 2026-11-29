@@ -38,6 +38,8 @@ if not DATA_PATH.exists():
     DATA_PATH = ensure_clean_data()
 RESULT_DIR = Q2_DIR / "02 结果"
 RESULT_DIR.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(ROOT_DIR / "05 问题三" / "01 代码"))
+from solve_q3 import Instance
 
 CLUSTER_WEIGHTS = {
     "性能": 0.30,
@@ -384,6 +386,23 @@ def indicators_for(adaptation_set: str) -> list[str]:
     return BASE_INDICATORS[:10] + ADAPTATION_INDICATORS[adaptation_set] + BASE_INDICATORS[10:]
 
 
+def deployment_gate(product_ids: list[str]) -> pd.DataFrame:
+    """用问题三同一套硬约束统计每款产品能部署的站点数和可服务任务量。"""
+    ins = Instance.from_excel()
+    demand = ins.D
+    rows = []
+    for pid in product_ids:
+        j = ins.pids.index(pid)
+        sites = np.flatnonzero(ins.feasible_matrix[:, j])
+        rows.append({
+            "product_id": pid,
+            "deployable_site_count": int(len(sites)),
+            "serviceable_demand": float(demand[sites].sum()) if len(sites) else 0.0,
+            "deployable": bool(len(sites) > 0),
+        })
+    return pd.DataFrame(rows)
+
+
 def baseline_table(products: pd.DataFrame, y: np.ndarray, weights: dict[str, np.ndarray], indicators: list[str]) -> tuple[pd.DataFrame, dict[str, np.ndarray], np.ndarray, dict[str, np.ndarray], np.ndarray]:
     selected_weights = weights[BASELINE_WEIGHT]
     scores, unified, ranks, unified_rank = evaluate(y, selected_weights)
@@ -456,8 +475,17 @@ def main() -> None:
     baseline, baseline_scores, baseline_unified, baseline_ranks, baseline_unified_rank = baseline_table(
         products, y_baseline, weights_baseline, baseline_indicators
     )
+    gate = deployment_gate(baseline["product_id"].tolist())
+    baseline = baseline.merge(gate, on="product_id", how="left")
+    baseline["deployable_rank"] = np.nan
+    deployable_order = baseline.loc[baseline["deployable"]].sort_values(["unified_rank", "product_id"]).copy()
+    deployable_order["deployable_rank"] = np.arange(1, len(deployable_order) + 1)
+    baseline.loc[deployable_order.index, "deployable_rank"] = deployable_order["deployable_rank"].to_numpy()
     save_csv(baseline.sort_values("unified_rank"), "基准48款统一排序.csv")
     save_csv(baseline.nsmallest(15, "unified_rank"), "全局前15.csv")
+    save_csv(deployable_order, "可部署采购短名单.csv")
+    blocked = baseline.loc[(~baseline["deployable"]) & (baseline["unified_rank"] <= 15)].sort_values("unified_rank")
+    save_csv(blocked, "技术前15中当前不可部署.csv")
 
     weight_table = pd.DataFrame([INDICATOR_META[key] for key in baseline_indicators])
     for name, values in weights_baseline.items():
@@ -908,9 +936,15 @@ def main() -> None:
         "- 权重包括等权、透明规则、平移熵权（ε=0.50抑制稀疏二值项畸变）、CRITIC和组合权重（0.50透明+0.25熵权+0.25 CRITIC）。",
         "- 相对集成指数为TOPSIS、VIKOR（v=0.5）、灰色关联（ρ=0.5）和线性效用四种0—100样本内相对得分的算术平均，统一名次按指数降序；该指数不是绝对质量分或跨批次可比分数，完全同分时按产品编号稳定排序。",
         f"- 随机权重使用固定种子{SEED}、{N_RANDOM}次Dirichlet抽样，浓度参数{DIRICHLET_CONCENTRATION}，均值向量为基准组合权重。跨口径频率不是随机概率，已与随机概率分列。", "",
-        "## 全局前15", "",
+        "## 技术评价前15（含当前不可部署产品，仅供参数对照）", "",
         markdown_table(top15_display), "",
+        "## 采购短名单", "",
+        "采购短名单只保留问题三同一套硬约束下至少能部署到1个站点的产品，并按相对集成指数排序。技术前15中部署站点数为0的产品不进入采购推荐。",
+        f"- 可部署产品{int(baseline['deployable'].sum())}款：{'、'.join(deployable_order['product_id'].tolist())}。",
+        f"- 技术前15中当前不可部署{len(blocked)}款：{'、'.join(blocked['product_id'].tolist()) if len(blocked) else '无'}。",
+        "",
         "## 稳健性结论", "",
+        "- 条件性推荐有两个口径：下文款数是全库互斥分类；图3图例若写前15名内或可部署短名单内的款数，只统计该图所画的产品，二者不是同一集合。",
         f"- 基线四模型两两Spearman秩相关范围为{off_diagonal_corr.min():.4f}—{off_diagonal_corr.max():.4f}（前15重合率{off_diagonal_overlap.min():.4f}—{off_diagonal_overlap.max():.4f}）；80种跨口径配置整体Spearman最差为{cross_corr_vals.min():.4f}、前15重合率最差为{cross_ov_vals.min():.4f}。",
         f"- 基准组合权重的六簇占比为：{cluster_weight_text}。单权重0/0.5/1.5/2倍扰动中，影响最大的指标为{key_weight_text}；完整名次反转条件见`单权重扰动完整结果.csv.gz`。",
         f"- 稳健核心{robust_counts.get('稳健核心', 0)}款：{'、'.join(stable_ids) if stable_ids else '无'}。判定要求基准前15、随机前15概率≥0.80且80种跨口径前15入选比例≥0.70。",
@@ -918,7 +952,7 @@ def main() -> None:
         f"- 模型敏感{robust_counts.get('模型敏感', 0)}款：{'、'.join(sensitive_ids) if sensitive_ids else '无'}。分类按稳健核心→模型敏感→条件性推荐的优先级互斥标记。",
         "- 场景前5仅在对应场景存在非负适配分的产品内排序；不可行产品保留在完整表但不赋名次，避免将专用产品误判为全局低质。R047、R048即使部分综合参数较高，也因全域无非负适配而不形成实际部署推荐。", "",
         "## 文件导航", "",
-        "- `基准48款统一排序.csv`、`全局前15.csv`：主排序和必交短名单。",
+        "- `基准48款统一排序.csv`、`全局前15.csv`：技术评价排序。`可部署采购短名单.csv`才是采购短名单。",
         "- `随机权重排名区间与前15概率.csv`、`随机权重完整排名.csv.gz`：概率、区间及逐次留痕。",
         "- `跨口径完整得分排名.csv.gz`、`跨配置统一排名秩相关矩阵.csv`、`跨配置前15重合率矩阵.csv`：预处理/适配/权重/模型稳健性。",
         "- `七场景完整排名.csv`、`机型分类完整排名与短名单.csv`、`画像聚类与簇内短名单.csv`：分类与场景补充结果。",

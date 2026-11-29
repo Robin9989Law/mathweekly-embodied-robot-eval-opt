@@ -9,6 +9,6 @@
   "n_feasible": 77,
   "n_checks": 1080,
   "n_check_failures": 0,
-  "elapsed_seconds": 121.66,
-  "python": "3.12.12"
+  "elapsed_seconds": 39.6,
+  "python": "3.12.3"
 }
