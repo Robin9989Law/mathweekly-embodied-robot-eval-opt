@@ -22,8 +22,15 @@ sys.dont_write_bytecode = True
 
 import math
 import os
+
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
+
 import time
 import warnings
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -203,8 +210,15 @@ def run_parallel(
     workers = DEFAULT_WORKERS if max_workers is None else max(1, int(max_workers))
     if workers <= 1 or len(task_list) < 10:
         return [worker_fn(item) for item in task_list]
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(worker_fn, task_list, chunksize=max(1, chunksize)))
+    out: list[Any] = []
+    step = 200
+    ctx = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as pool:
+        for start in range(0, len(task_list), step):
+            chunk = task_list[start:start + step]
+            out.extend(pool.map(worker_fn, chunk, chunksize=max(1, chunksize)))
+            print(f"parallel {len(out)}/{len(task_list)}", flush=True)
+    return out
 
 
 # --------------------------------------------------------------------------------------
@@ -588,6 +602,7 @@ class StaticModel:
         include_scene_shortfall: bool = False,
         use_dominance_pruning: bool = True,
         concentration_limit: float | None = None,
+        enforce_dual_shift: bool = False,
     ):
         self.ins = ins
         self.sc = ins.sc
@@ -599,6 +614,7 @@ class StaticModel:
         # 恰好承担分散单品/厂商份额的作用，因此治理模型强制保留全部合法弧。
         if concentration_limit is not None:
             use_dominance_pruning = False
+        self.enforce_dual_shift = enforce_dual_shift
         kept_arcs = nondominated_static_arcs(ins) if use_dominance_pruning else list(range(len(ins.arcs)))
         self.kept_arcs = kept_arcs
         site_kept: dict[int, list[int]] = {i: [] for i in range(len(ins.sids))}
@@ -654,6 +670,8 @@ class StaticModel:
                 cap_row[self.x[k]] = -min(float(ins.q[ins.arcs[k][1]]), Di)
             m.con(cap_row, ub=0.0)
             m.con({self.h[i]: 1.0, self.y[i]: -Di}, ub=0.0)
+            if self.enforce_dual_shift and bool(ins.double_shift[i]) and arcs:
+                m.con({self.x[k]: 1.0 for k in arcs} | {self.y[i]: -2.0}, lb=0.0)
 
         purchase, operating, annual = {}, {}, {}
         for k in kept_arcs:
@@ -740,8 +758,8 @@ class StaticModel:
             units[i, j] = max(0, int(round(res_x[self.x[k]])))
         return units
 
-    def solve(self, c: np.ndarray, time_limit: float = 60.0, mip_rel_gap: float = 1e-9, extra_cons=None):
-        res, log = self.m.solve(c, time_limit=time_limit, mip_rel_gap=mip_rel_gap, mip_abs_gap=1e-9, extra_cons=extra_cons)
+    def solve(self, c: np.ndarray, time_limit: float = 15.0, mip_rel_gap: float = 1e-6, extra_cons=None):
+        res, log = self.m.solve(c, time_limit=time_limit, mip_rel_gap=mip_rel_gap, mip_abs_gap=1e-4, extra_cons=extra_cons)
         if res.x is None:
             return None, log
         units = self._extract_units(res.x)
@@ -752,7 +770,7 @@ class StaticModel:
 
 def solve_static_lexicographic(
     ins: StaticInstance,
-    time_limit: float = 60.0,
+    time_limit: float = 8.0,
     use_dominance_pruning: bool = True,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """静态两阶段字典序：先最大化覆盖任务量，再在覆盖不降条件下最小化首年总支出。"""
@@ -802,6 +820,7 @@ def solve_static_weighted(
     time_limit: float = 60.0,
     use_dominance_pruning: bool = True,
     concentration_limit: float | None = None,
+    enforce_dual_shift: bool = False,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """求解问题三多目标加权规则的静态整数规划，可选单品/厂商台数占比上限。"""
     model = StaticModel(
@@ -809,6 +828,7 @@ def solve_static_weighted(
         include_scene_shortfall=True,
         use_dominance_pruning=use_dominance_pruning,
         concentration_limit=concentration_limit,
+        enforce_dual_shift=enforce_dual_shift,
     )
     c = model.weighted_vector(weights, priority, scales, priority_scale)
     return model.solve(c, time_limit=time_limit)
@@ -854,6 +874,10 @@ class DynamicConfig:
     carryover_cap_share: float = 1.0
     om_cap: float | None = 900.0
     demand_growth: float = 0.0
+    labor_path: str = "flat"
+    enforce_dual_shift: bool = False
+    concentration_limit: float | None = None
+    strict_lexicographic: bool = True
     service_target: float | None = None
     coverage_floor_2027: float = 0.0
     purchase_years: tuple[int, ...] | None = None
@@ -952,7 +976,21 @@ class DynamicInstance:
                 - self.salvage_pv_unit[k][None, :]
             )
 
-        self.w_raw = self.L[None, :] / self.D
+        if cfg.labor_path == "attachment4":
+            factors = []
+            for yr in self.eval_years:
+                if yr <= cfg.base_year:
+                    factors.append(1.0)
+                elif yr == cfg.base_year + 1:
+                    factors.append(1.08)
+                else:
+                    factors.append(1.17)
+            self.labor_factor = np.asarray(factors, dtype=float)
+        elif cfg.labor_path == "flat":
+            self.labor_factor = np.ones(self.E, dtype=float)
+        else:
+            raise ValueError(f"未知人工成本路径: {cfg.labor_path}")
+        self.w_raw = self.L[None, :] * self.labor_factor[:, None] / self.D
         if self.policy.risk_kappa:
             mask = (self.risk >= self.policy.risk_threshold).astype(float)
             self.w = self.w_raw * (1.0 + self.policy.risk_kappa * mask[None, :])
@@ -1092,6 +1130,8 @@ def solve_dynamic_milp(
             existing_om[s] = v
             existing_energy[s] = float(np.sum(dyn.energy * stock0_units) * dyn.esc[t])
 
+    if cfg.concentration_limit is not None:
+        use_dominance_pruning = False
     kept_arcs = nondominated_dynamic_arcs(dyn, t0=t0, D_mat=D_use) if use_dominance_pruning else list(range(dyn.n_a))
     site_kept: dict[int, list[int]] = {i: [] for i in range(n_s)}
     for k in kept_arcs:
@@ -1165,6 +1205,8 @@ def solve_dynamic_milp(
                     m.con({z_gen[s, i]: 1.0, z_gen[s - 1, i]: -1.0}, lb=0.0)
             if s:
                 m.con({y[s, i]: 1.0, y[s - 1, i]: -1.0}, lb=0.0)
+            if cfg.enforce_dual_shift and bool(dyn.static.double_shift[i]) and (arcs or s0 > 0):
+                m.con(dict(stock) | {y[s, i]: -2.0}, lb=-s0)
 
     # 覆盖约束与紧割
     for e in e_list:
@@ -1182,6 +1224,37 @@ def solve_dynamic_milp(
             m.con(row, ub=float(min(Dei, stock0_cap[i])))
             s_cap = tcap - t0
             m.con({h[e, i]: 1.0, y[s_cap, i]: -Dei}, ub=0.0)
+
+    if cfg.concentration_limit is not None:
+        rho = float(cfg.concentration_limit)
+        if not 0.0 < rho <= 1.0:
+            raise ValueError("concentration_limit 必须位于 (0, 1]")
+        committed_by_prod = np.zeros(dyn.n_p, dtype=float)
+        if t0 > 0:
+            for c in range(t0):
+                for k, j in enumerate(dyn.arc_prod):
+                    committed_by_prod[int(j)] += float(Xc[c, k])
+        committed_total = float(committed_by_prod.sum())
+        committed_by_mfr = np.bincount(
+            dyn.static.manufacturer_index,
+            weights=committed_by_prod,
+            minlength=len(dyn.static.manufacturer_levels),
+        ).astype(float)
+
+        def _share_row(predicate) -> dict[int, float]:
+            row: dict[int, float] = {}
+            for (s, k), var in x.items():
+                coef = (1.0 - rho) if predicate(dyn.arcs[k][1]) else -rho
+                row[var] = row.get(var, 0.0) + coef
+            return row
+
+        for j in range(dyn.n_p):
+            m.con(_share_row(lambda pj, j=j: pj == j), ub=rho * committed_total - committed_by_prod[j])
+        for m_idx in range(len(dyn.static.manufacturer_levels)):
+            m.con(
+                _share_row(lambda pj, m_idx=m_idx: int(dyn.static.manufacturer_index[pj]) == m_idx),
+                ub=rho * committed_total - float(committed_by_mfr[m_idx]),
+            )
 
     # 年度预算、采购占比、运维上限、结转守恒
     eff_chg = dyn.eff_charger_cost
@@ -1308,18 +1381,24 @@ def solve_dynamic_milp(
                 extra_cons=[(cov_con, best_cov - tol, np.inf)],
             )
             if res2.x is None or not res2.success:
-                raise RuntimeError(
-                    "覆盖优先模型的第二阶段成本精修未完成，不能把第一阶段解"
-                    f"冒充字典序最优解：{log2['message']}"
-                )
-            res, log = res2, log2
-            log["stage1_coverage"] = best_cov
-            log["stage1_seconds"] = log1["seconds"]
-            log["stage1_status"] = log1["status"]
-            log["stage2_seconds"] = log2["seconds"]
-            log["stage2_status"] = log2["status"]
-            log["lexicographic"] = "coverage_then_cost"
-            log["lexicographic_complete"] = True
+                if cfg.strict_lexicographic:
+                    raise RuntimeError(
+                        "覆盖优先模型的第二阶段成本精修未完成，不能把第一阶段解"
+                        f"冒充字典序最优解：{log2['message']}"
+                    )
+                log1["lexicographic_complete"] = False
+                log1["stage2_status"] = log2["status"]
+                log1["stage2_message"] = log2["message"]
+                res, log = res1, log1
+            else:
+                res, log = res2, log2
+                log["stage1_coverage"] = best_cov
+                log["stage1_seconds"] = log1["seconds"]
+                log["stage1_status"] = log1["status"]
+                log["stage2_seconds"] = log2["seconds"]
+                log["stage2_status"] = log2["status"]
+                log["lexicographic"] = "coverage_then_cost"
+                log["lexicographic_complete"] = True
     else:
         raise ValueError(f"未知 objective: {obj_mode}")
 

@@ -106,6 +106,7 @@ def _max_procurement_shares(ins: StaticInstance, units: np.ndarray) -> tuple[flo
 
 def _solve_point(task: tuple[str, str, str, float, str, StaticScenario]) -> dict[str, Any]:
     """并行单元：对单个 StaticScenario 计算固定推荐/低成本/满覆盖方案与重优化最优响应。"""
+    _t0 = time.perf_counter()
     exp_id, factor, parameter, value, grid_name, sc = task
     base, plans, _ = _get_worker_ctx()
     ins = StaticInstance(base, sc)
@@ -137,7 +138,7 @@ def _solve_point(task: tuple[str, str, str, float, str, StaticScenario]) -> dict
     rec_base_str = _structure_str(ins, rec_base_units)
     reopt_str = _structure_str(ins, sol["units"]) if sol else ""
 
-    return {
+    _row = {
         "experiment_id": exp_id,
         "factor": factor,
         "parameter": parameter,
@@ -194,6 +195,10 @@ def _solve_point(task: tuple[str, str, str, float, str, StaticScenario]) -> dict
         "cost_status": logs["cost"]["status"] if logs["cost"] else -1,
         "cost_seconds": logs["cost"]["seconds"] if logs["cost"] else np.nan,
     }
+    _dt = time.perf_counter() - _t0
+    if _dt > 1.0:
+        print(f"SLOW {_dt:.1f}s {factor} {parameter}={value}", flush=True)
+    return _row
 
 
 def _bisect_thresholds(base: StaticInstance, plans: dict, exp_id: str, factor: str, param: str, values: list[float], make_sc) -> list[dict]:
@@ -333,7 +338,7 @@ def _robust_scenarios_det() -> list[dict[str, Any]]:
         {"sid": "S09_cap_85", "family": "产能", "price": 1.0, "task": 1.0, "cap": 0.85, "sub": 0.30, "budget": 4000.0, "note": "有效产能0.92->0.85"},
         {"sid": "S10_cap_78", "family": "产能", "price": 1.0, "task": 1.0, "cap": 0.78, "sub": 0.30, "budget": 4000.0, "note": "有效产能0.92->0.78"},
         {"sid": "S11_budget_3200", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 3200.0, "note": "年度额度4000->3200"},
-        {"sid": "S12_budget_2800", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 2800.0, "note": "年度额度4000->2800（低于GOV-35最终推荐固定支出2954.5）"},
+        {"sid": "S12_budget_2800", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 2800.0, "note": "年度额度4000->2800（低于正式推荐固定支出3831.9）"},
         {"sid": "S13_budget_2400", "family": "预算", "price": 1.0, "task": 1.0, "cap": 0.92, "sub": 0.30, "budget": 2400.0, "note": "年度额度4000->2400"},
         {"sid": "C01_mid_stress", "family": "联合", "price": 1.15, "task": 1.20, "cap": 0.85, "sub": 0.15, "budget": 3200.0, "note": "高需求+低产能+高价+补贴退坡+预算3200"},
         {"sid": "C02_severe_stress", "family": "联合", "price": 1.15, "task": 1.20, "cap": 0.78, "sub": 0.10, "budget": 2800.0, "note": "严重联合压力：高价高需低产能+紧预算2800"},
@@ -399,7 +404,7 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
 
     scheme_specs = [
         ("low_cost", "低成本方案(85%可达覆盖)", plans["low_cost"]["units"], low_floor),
-        ("recommended", "最终推荐方案(GOV-35)", plans["recommended"]["units"], rec_floor_95),
+        ("recommended", "最终推荐方案(双班+35%)", plans["recommended"]["units"], rec_floor_95),
         ("coverage_preferred", "满覆盖偏好方案", plans["coverage_preferred"]["units"], rec_floor_95),
     ]
     out_rows = []
@@ -440,7 +445,8 @@ def _eval_robust_scenario(task: tuple[str, dict[str, Any]]) -> list[dict[str, An
                 return solve_static_weighted(
                     ins, q3cfg["weights"]["recommended"], q3cfg["priorities"]["combined"],
                     scales, q3cfg["priority_scales"]["combined"], time_limit=time_limit,
-                    use_dominance_pruning=True, concentration_limit=GOV35_SHARE_LIMIT,
+                    use_dominance_pruning=False, concentration_limit=GOV35_SHARE_LIMIT,
+                    enforce_dual_shift=True,
                 )
             return solve_static_weighted(
                 ins, q3cfg["weights"]["coverage_preferred"], q3cfg["priorities"]["task"],

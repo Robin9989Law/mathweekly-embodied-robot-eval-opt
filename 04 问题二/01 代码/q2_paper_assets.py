@@ -30,7 +30,7 @@ RESULTS = Q2_DIR / "02 结果"
 PAPER = Q2_DIR / "03 论文使用的图和表"
 QA_DIR = RESULTS / "图件质检"
 
-CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -106,23 +106,25 @@ def build_fig3() -> dict:
         baseline.merge(robust[["product_id", "recommendation_class", "cross_config_top15_share"]], on="product_id", how="left")
         .merge(rand[["product_id", "top15_probability", "random_rank_q05", "random_rank_median", "random_rank_q95"]], on="product_id", how="left")
     )
-    top15 = merged.nsmallest(15, "unified_rank").sort_values("unified_score", ascending=True).reset_index(drop=True)
+    short = merged.loc[merged["deployable_site_count"] > 0].sort_values("unified_score", ascending=True).reset_index(drop=True)
+    full_cond = int((robust["recommendation_class"] == "条件性推荐").sum())
 
     cls_colors = {"稳健核心": "#1F4E79", "模型敏感": "#C56B4A", "条件性推荐": "#2E7D32", "常规备选": "#8D99AE"}
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.6))
 
-    y1 = np.arange(len(top15))
-    colors1 = [cls_colors.get(c, "#1F4E79") for c in top15["recommendation_class"]]
-    bars = ax1.barh(y1, top15["unified_score"], color=colors1, alpha=0.92)
-    for bar, r in zip(bars, top15.itertuples(index=False)):
+    y1 = np.arange(len(short))
+    colors1 = [cls_colors.get(c, "#1F4E79") for c in short["recommendation_class"]]
+    bars = ax1.barh(y1, short["unified_score"], color=colors1, alpha=0.92)
+    for bar, r in zip(bars, short.itertuples(index=False)):
         ax1.text(r.unified_score + 0.8, bar.get_y() + bar.get_height() / 2, f"{r.unified_score:.2f}（{r.recommendation_class}）", va="center", fontsize=7.8)
-    ax1.set_yticks(y1, [f"#{int(r.unified_rank)} {r.product_id}({r.robot_type})" for r in top15.itertuples(index=False)])
-    ax1.set_xlim(0, 158)
+    ax1.set_yticks(y1, [f"#{int(r.unified_rank)} {r.product_id}({int(r.deployable_site_count)}站)" for r in short.itertuples(index=False)])
+    ax1.set_xlim(0, 168)
     ax1.set_xlabel("样本内相对集成指数（0—100）")
-    ax1.set_title("(a) 全局前15名短名单相对集成指数与稳健分层")
-    for cls in [c for c in ["稳健核心", "条件性推荐", "模型敏感", "常规备选"] if (top15["recommendation_class"] == c).any()]:
-        cnt = int((top15["recommendation_class"] == cls).sum())
-        ax1.barh([], [], color=cls_colors[cls], label=f"{cls}（{cnt}款）")
+    ax1.set_title("(a) 可部署采购短名单（全库条件性推荐另计）")
+    for cls in [c for c in ["稳健核心", "条件性推荐", "模型敏感", "常规备选"] if (short["recommendation_class"] == c).any()]:
+        cnt = int((short["recommendation_class"] == cls).sum())
+        ax1.barh([], [], color=cls_colors[cls], label=f"短名单内{cls}（{cnt}款）")
+    ax1.barh([], [], color="none", label=f"全库条件性推荐（{full_cond}款）")
     ax1.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92)
     ax1.grid(axis="x", alpha=0.22)
 
@@ -222,11 +224,12 @@ def build_table4() -> dict:
     baseline = pd.read_csv(RESULTS / "基准48款统一排序.csv")
     robust = pd.read_csv(RESULTS / "稳健核心条件推荐与模型敏感清单.csv")
     rand = pd.read_csv(RESULTS / "随机权重排名区间与前15概率.csv")
+    blocked = pd.read_csv(RESULTS / "技术前15中当前不可部署.csv")
     merged = (
         baseline.merge(robust[["product_id", "recommendation_class", "cross_config_top15_share"]], on="product_id", how="left")
         .merge(rand[["product_id", "top15_probability", "random_rank_q05", "random_rank_median", "random_rank_q95"]], on="product_id", how="left")
-        .nsmallest(15, "unified_rank")
     )
+    merged = merged.loc[merged["deployable_site_count"] > 0].sort_values("unified_rank")
 
     csv_rows = []
     tex_rows = []
@@ -235,10 +238,11 @@ def build_table4() -> dict:
         q_hi = int(math.ceil(float(r.random_rank_q95)))
         interval = f"[{q_lo},{q_hi}]"
         csv_rows.append({
-            "统一名次": int(r.unified_rank),
+            "技术名次": int(r.unified_rank),
             "产品编号": r.product_id,
             "型号": r.model_code,
             "机型类别": r.robot_type,
+            "可部署站数": int(r.deployable_site_count),
             "相对集成指数": round(float(r.unified_score), 2),
             "TOPSIS": int(r.rank_TOPSIS),
             "VIKOR": int(r.rank_VIKOR),
@@ -253,6 +257,7 @@ def build_table4() -> dict:
             str(int(r.unified_rank)),
             str(r.product_id),
             str(r.robot_type),
+            str(int(r.deployable_site_count)),
             f"{float(r.unified_score):.2f}",
             f"{int(r.rank_TOPSIS)}/{int(r.rank_VIKOR)}/{int(r.rank_GRA)}/{int(r.rank_LinearUtility)}",
             f"{float(r.top15_probability)*100:.1f}\\%",
@@ -267,19 +272,18 @@ def build_table4() -> dict:
     core_cnt = int((robust["recommendation_class"] == "稳健核心").sum())
     cond_cnt = int((robust["recommendation_class"] == "条件性推荐").sum())
     sens_cnt = int((robust["recommendation_class"] == "模型敏感").sum())
-    type_counts = merged["robot_type"].value_counts()
-    type_note = "、".join(
-        f"{rtype}{int(type_counts.get(rtype, 0))}款"
-        for rtype in ["轮式双臂", "四足", "履带特种", "轮式单臂", "双足人形"]
-    )
+    cond_in_table = int((merged["recommendation_class"] == "条件性推荐").sum())
+    blocked_ids = "、".join(blocked["product_id"].astype(str).tolist())
     tex_info = write_booktabs_tex(
         PAPER / "表4_全局前15名短名单与权重扰动稳定性.tex",
-        "rllrcrrrl",
-        ["名次", "编号", "机型类别", "相对集成指数", "四模型名次(T/V/G/L)", "随机前15概率", "90\\%名次区间", "跨80口径入选率", "稳健类别"],
+        "rllrrcrrrl",
+        ["技术名次", "编号", "机型类别", "可部署站", "相对集成指数", "四模型名次(T/V/G/L)", "随机前15概率", "90\\%名次区间", "跨80口径入选率", "稳健类别"],
         tex_rows,
         note=(
-            f"注：相对集成指数为四模型0--100样本内相对得分的等权平均，不是绝对质量分或跨批次可比分数；全库稳健核心{core_cnt}款、条件性推荐{cond_cnt}款、模型敏感{sens_cnt}款；"
-            f"前15机型构成为{type_note}（双足人形受单价与续航约束未入围；R047/R048因全域无非负适配不入围）。"
+            f"注：本表是采购短名单，只含当前硬约束下至少能部署1个站点的产品，按技术评价名次排列。"
+            f"技术前15中当前不可部署的是{blocked_ids}，不进入采购推荐。"
+            f"全库稳健核心{core_cnt}款、条件性推荐{cond_cnt}款、模型敏感{sens_cnt}款；其中短名单内条件性推荐{cond_in_table}款。"
+            "图3图例的款数只统计该图所画产品，与全库口径不同。"
         ),
     )
     return {"id": "表4", "stem": "表4_全局前15名短名单与权重扰动稳定性", "csv_bytes": csv_path.stat().st_size, **tex_info}

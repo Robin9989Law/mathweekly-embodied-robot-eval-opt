@@ -1203,17 +1203,24 @@ def run_nsga2_pareto(ins: Instance, exact_pareto_df: pd.DataFrame, quick: bool =
             nsga_df, main_stats = df_s, st_s
     elapsed = time.perf_counter() - t0
     nsga_df.to_csv(RESULT / "nsga2_pareto_front.csv", index=False, encoding="utf-8-sig")
-    pd.DataFrame(seed_rows).to_csv(RESULT / "nsga2_multiseed_metrics.csv", index=False, encoding="utf-8-sig")
+    seed_df = pd.DataFrame(seed_rows)
+    seed_df.to_csv(RESULT / "nsga2_multiseed_metrics.csv", index=False, encoding="utf-8-sig")
+    igd_col = "IGD_3D归一化"
     metrics_df = pd.DataFrame([{
         "算法": "整数NSGA-II(四目标含站点基尼)",
         "pop_size": pop_size,
         "generations": generations,
         "seed": seeds_nsga[0],
         "多种子数": len(seeds_nsga),
+        "种子列表": ",".join(str(s) for s in seeds_nsga),
         **{k: v for k, v in main_stats.items() if k != "seed"},
+        "IGD_3D_多种子最小": float(seed_df[igd_col].min()),
+        "IGD_3D_多种子最大": float(seed_df[igd_col].max()),
+        "IGD_3D_多种子中位": float(seed_df[igd_col].median()),
         "可行解率": 1.0,
         "最大约束违反": float(nsga_df["max_violation"].max()),
         "seconds": elapsed,
+        "复现说明": "每个种子使用numpy Generator(seed)独立抽样；论文引用多种子区间，不把单一前沿点当作跨机器不变常数",
     }])
     metrics_df.to_csv(RESULT / "nsga2_quality_metrics.csv", index=False, encoding="utf-8-sig")
     logger.info(
@@ -1302,14 +1309,13 @@ def run_governance_and_shift_sensitivity(ins: Instance, scales: dict, recommende
             model.m.con(row, ub=0.0)
         sol, log = model.solve()
         if exp_id == "GOV-35" and sol is not None:
-            # 与同覆盖、未治理基准解分开保存：最终采购建议采用低成本反集中方案，
-            # 问题四的压力测试也从该文件读取最终推荐台数矩阵。
+            # 单班加份额上限只作对照。正式推荐在下方同时施加 24 小时双班。
             save_solution_files(
                 ins,
-                "final_recommended",
+                "gov35_single_shift",
                 sol,
-                assumption="最终推荐：GOV-35 单品与单厂商台数占比均不超过35%",
-                risk_label="与基准协同解覆盖相同；以0.43%首年增支换取供应链分散",
+                assumption="对照：GOV-35 份额上限，24小时站不强制双班",
+                risk_label="单班对照；正式推荐改为双班加份额上限",
             )
         rows.append(_summarize(
             exp_id,
@@ -1319,6 +1325,37 @@ def run_governance_and_shift_sensitivity(ins: Instance, scales: dict, recommende
             log,
             f"全网单品与单厂商台数占比均不超过{int(rho*100)}%",
         ))
+
+    # 正式推荐：可部署的 24 小时站若启用则至少 2 台，并且单品/单厂商不超过 35%。
+    exp_id, rho = "SHIFT-GOV-35", 0.35
+    cfg = weighted_config(ins, scales, rec_weights, priorities["combined"])
+    model = BaselineModel(ins, cfg)
+    for i in range(len(ins.sids)):
+        if ins.double_shift[i] and ins.site_arcs[i]:
+            model.m.con({model.x[k]: 1 for k in ins.site_arcs[i]} | {model.y[i]: -2}, lb=0)
+    for j in range(n_p):
+        row = {model.x[k]: (1.0 - rho if ins.arc_j[k] == j else -rho) for k in range(len(ins.arcs))}
+        model.m.con(row, ub=0.0)
+    for m_idx in range(n_m):
+        row = {model.x[k]: (1.0 - rho if ins.manufacturer_index[ins.arc_j[k]] == m_idx else -rho) for k in range(len(ins.arcs))}
+        model.m.con(row, ub=0.0)
+    sol, log = model.solve()
+    if sol is not None:
+        save_solution_files(
+            ins,
+            "final_recommended",
+            sol,
+            assumption="最终推荐：24小时可部署站启用即至少2台，且单品与单厂商台数占比均不超过35%",
+            risk_label="双班为题目与附件4的基准工时口径；份额上限用于分散供应",
+        )
+    rows.append(_summarize(
+        exp_id,
+        "24小时站>=2台且单品/厂商占比<=35%",
+        "正式推荐",
+        sol,
+        log,
+        "可部署24小时站 sum(x)>=2*y，且全网单品与单厂商占比不超过35%",
+    ))
 
     out_df = pd.DataFrame(rows)
     out_df.to_csv(RESULT / "governance_and_shift_sensitivity.csv", index=False, encoding="utf-8-sig")
@@ -1637,6 +1674,11 @@ def write_summary(ins, scales, representatives, ga_runs):
     cov_same_as_rec = int(np.abs(cov_pref["units"] - rec["units"]).sum()) == 0
     shift_row = gov_df[gov_df["实验ID"] == "SHIFT-01"].iloc[0]
     gov35_row = gov_df[gov_df["实验ID"] == "GOV-35"].iloc[0]
+    final_row = gov_df[gov_df["实验ID"] == "SHIFT-GOV-35"].iloc[0]
+    final_sites = pd.read_csv(RESULT / "representative_solutions" / "final_recommended_站点覆盖明细.csv")
+    n_one = int((final_sites["采购台数"] == 1).sum())
+    n_ge2 = int((final_sites["采购台数"] >= 2).sum())
+    n_active = int((final_sites["采购台数"] > 0).sum())
     lines = [
         "# 问题三实验摘要",
         "",
@@ -1676,7 +1718,8 @@ def write_summary(ins, scales, representatives, ga_runs):
         f"- 24小时站点强制双台轮班敏感性（SHIFT-01）：13个可部署24h站至少配2台时仍可在4000万预算内可行（{int(shift_row['总台数'])}台，覆盖 {shift_row['覆盖任务量']:.1f} 单/日，首年支出 {shift_row['首年总支出']:.3f} 万元，较推荐增加 {shift_row['相对推荐首年成本变化']:+.3f} 万元）。"
         if bool(shift_row["feasible"])
         else "- 24小时站点强制双台轮班敏感性（SHIFT-01）：在4000万预算内不可行，参见 governance_and_shift_sensitivity.csv。",
-        f"- 最终推荐 final_recommended（GOV-35，单品与单厂商占比<=35%）：{int(gov35_row['总台数'])}台、覆盖 {gov35_row['覆盖任务量']:.1f} 单/日、首年支出 {gov35_row['首年总支出']:.3f} 万元、六年TCO {gov35_row['六年TCO']:.3f} 万元；较未治理基准仅增支 {gov35_row['相对推荐首年成本变化']:+.3f} 万元，产品/厂商HHI降至 {gov35_row['产品HHI']:.3f}/{gov35_row['厂商HHI']:.3f}。",
+        f"- 单班份额对照 GOV-35：{int(gov35_row['总台数'])}台、覆盖 {gov35_row['覆盖任务量']:.1f} 单/日、首年支出 {gov35_row['首年总支出']:.3f} 万元；不再作为正式推荐。",
+        f"- 最终推荐 final_recommended（24小时双班且单品/单厂商占比<=35%）：{int(final_row['总台数'])}台、启用 {int(final_row['启用站数'])} 站、覆盖 {final_row['覆盖任务量']:.1f} 单/日、首年支出 {final_row['首年总支出']:.3f} 万元、六年TCO {final_row['六年TCO']:.3f} 万元；产品/厂商HHI为 {final_row['产品HHI']:.3f}/{final_row['厂商HHI']:.3f}。启用站中 {n_one} 站为1台、{n_ge2} 站至少2台（共 {n_active} 站）。多数非24小时站1台即可，问题在预算不紧时可以按站点分解；24小时站按附件4的10小时有效工时强制双班，不能再按单台理解。",
         f"- 反事实性能指标全部补齐且价格不变时（保留机型/IP/防爆/TRL与兼容矩阵约束），硬全覆盖首年最低支出 {upgraded['annual_cost']:.3f} 万元；该情景不是原始产品性能或采购建议。",
         "- 共享调度仅允许同场景且同一产品在调出、调入站均合法（单笔转运上界为接收站需求 D_k），转运成本假设为1元/(单·km)，详见独立转运明细。",
         f"- 共享情景通过 7 场景精确分块分解求得全局精确最优解（求解状态={shared['solver_message']}，MIP gap={shared['solver_mip_gap']:.3%}），首年总支出 {shared['annual_cost']:.3f} 万元，年转运成本 {shared['annual_cost'] - shared['net_purchase'] - shared['charger_cost'] - shared['station_cost'] - shared['first_om']:.3f} 万元。",

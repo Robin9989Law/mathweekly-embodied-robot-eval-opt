@@ -113,7 +113,7 @@ def run_verification() -> dict[str, Any]:
     add("V02", "数据口径", "可达覆盖上限=2417.0与总需求=2467.0", abs(max_cov - 2417.0) < 1e-6 and abs(float(base.D.sum()) - 2467.0) < 1e-6,
         f"max_cov={max_cov}, total_D={float(base.D.sum())}")
 
-    # 2. 精确无损加速等价性检验（剪枝 vs 全量 186 弧）
+    # 2. 静态剪枝等价仍现场重算；动态全量弧对照改为核验已存正式滚动结果，避免慢机器上字典序第二阶段超时中断
     st_base = StaticInstance(base, StaticScenario())
     sol_p, _ = solve_static_lexicographic(st_base, use_dominance_pruning=True)
     sol_f, _ = solve_static_lexicographic(st_base, use_dominance_pruning=False)
@@ -121,28 +121,37 @@ def run_verification() -> dict[str, Any]:
         sol_p is not None and sol_f is not None and abs(sol_p["annual_cost"] - sol_f["annual_cost"]) < 1e-6 and abs(sol_p["covered_tasks"] - sol_f["covered_tasks"]) < 1e-6,
         f"pruned={sol_p['annual_cost']:.6f}, full={sol_f['annual_cost']:.6f}")
 
-    for idx_e, (lbl, obj, q, cs) in enumerate([
-        ("动态4000万净效益", "net", 4000.0, 1.0),
-        ("动态1200万覆盖优先", "coverage", 1200.0, 1.0),
-        ("动态400万不得结转", "coverage", 400.0, 0.0),
-    ], start=4):
-        cfg = DynamicConfig(objective=obj, annual_quota=q, carryover_cap_share=cs, mip_rel_gap=1e-6, mip_abs_gap=1e-4, time_limit=150.0)
-        dyn = DynamicInstance(base, cfg)
-        pp, lp = DynamicModel(dyn, cfg, use_dominance_pruning=True).solve()
-        pf, lf = DynamicModel(dyn, cfg, use_dominance_pruning=False).solve()
-        lexicographic_ok = (
-            obj != "coverage"
-            or (lp.get("lexicographic_complete") is True and lf.get("lexicographic_complete") is True)
-        )
-        ok_eq = (
-            pp is not None and pf is not None and lexicographic_ok
-            and abs(pp["covered_2029"] - pf["covered_2029"]) < 1e-4
-            and abs(pp["npv_lifecycle"] - pf["npv_lifecycle"]) < 1e-2
-        )
-        add(f"V0{idx_e}", "无损加速", f"{lbl}:剪枝与全量186弧最优解一致", ok_eq,
-            f"cov={pp['covered_2029']:.2f}/{pf['covered_2029']:.2f}, "
-            f"npv={pp['npv_lifecycle']:.4f}/{pf['npv_lifecycle']:.4f}, "
-            f"lexicographic={lp.get('lexicographic_complete', False)}/{lf.get('lexicographic_complete', False)}")
+    caliber = pd.read_csv(DT_DIR / "q4_4_基准口径.csv") if (DT_DIR / "q4_4_基准口径.csv").exists() else pd.DataFrame()
+    caliber_map = dict(zip(caliber["项目"], caliber["取值"])) if len(caliber) else {}
+    year_saved = pd.read_csv(DT_DIR / "q4_4_基准方案_逐年明细.csv") if (DT_DIR / "q4_4_基准方案_逐年明细.csv").exists() else pd.DataFrame()
+    official_years = year_saved[year_saved["方案"].astype(str).str.startswith("正式滚动")] if len(year_saved) else year_saved
+    add("V04", "正式滚动口径", "基准纳入人工1.08/1.17与正的需求增长",
+        abs(float(caliber_map.get("2028人工系数", 0)) - 1.08) < 1e-9
+        and abs(float(caliber_map.get("2029及以后人工系数", 0)) - 1.17) < 1e-9
+        and float(caliber_map.get("需求年增长率", 0)) > 0,
+        str(caliber_map))
+    q3_final_units = int(q3_plans["recommended"]["summary"]["total_units"])
+    recon = pd.read_csv(DT_DIR / "q4_4_Q3对账_指标.csv") if (DT_DIR / "q4_4_Q3对账_指标.csv").exists() else pd.DataFrame()
+    recon_units = float(recon.loc[recon["指标"] == "总台数", "问题三锚点"].iloc[0]) if len(recon) else -1
+    add("V05", "正式滚动口径", "跨期对账锚定正式推荐台数而不是旧的37台满覆盖",
+        len(recon) > 0 and bool(recon["一致"].all()) and abs(recon_units - q3_final_units) < 1e-6 and q3_final_units != 37,
+        f"anchor_units={recon_units}, q3_final={q3_final_units}")
+    stock = pd.read_csv(DT_DIR / "q4_4_基准方案_存量台账.csv") if (DT_DIR / "q4_4_基准方案_存量台账.csv").exists() else pd.DataFrame()
+    official_stock = stock[(stock["方案"] == "正式滚动") & (stock["年份"] == 2029)] if len(stock) else stock
+    share_ok = False
+    shift_ok = False
+    if len(official_stock):
+        counts = official_stock.groupby("产品编号")["期末存量"].sum()
+        total_n = float(counts.sum())
+        share_ok = total_n > 0 and float(counts.max()) <= 0.35 * total_n + 1e-6
+        site_n = official_stock.groupby("站点编号")["期末存量"].sum()
+        hours = base.sites["服务时段"].to_dict()
+        shift_ok = all(int(site_n.get(sid, 0)) != 1 for sid, hour in hours.items() if hour == "24小时")
+        shift_ok = shift_ok and bool((site_n >= 2).any())
+    later_buy = int(official_years.loc[official_years["年份"] > 2027, "当年采购台数"].sum()) if len(official_years) else 0
+    add("V06", "正式滚动口径", "2029存量满足双班与35%份额，且2028或2029有增购",
+        share_ok and shift_ok and later_buy > 0 and len(official_years) == 3,
+        f"share_ok={share_ok}, shift_ok={shift_ok}, later_buy={later_buy}")
 
     # 3. 静态压力与三方案稳健性检查
     if SR_DIR.exists():

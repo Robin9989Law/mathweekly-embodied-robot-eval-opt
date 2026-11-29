@@ -1,9 +1,9 @@
 {
   "task_id": "MATHWEEKLY-SOLVE-20261127-01",
-  "verified_at": "2026-11-27T20:15:08.164507+00:00",
+  "verified_at": "2026-11-29T03:10:51.936604+00:00",
   "input_file": "01 数据/cleaned/附件1-4数据_清洗版.xlsx",
   "input_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
-  "check_count": 54,
+  "check_count": 57,
   "all_passed": true,
   "primary_outputs": [
     "04 问题二/02 结果/结果摘要.md",

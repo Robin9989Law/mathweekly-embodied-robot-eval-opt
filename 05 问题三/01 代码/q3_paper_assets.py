@@ -30,7 +30,7 @@ Q3_DIR = CODE_DIR.parent
 RESULTS = Q3_DIR / "02 结果"
 PAPER = Q3_DIR / "03 论文使用的图和表"
 
-CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
+CJK_FONTS = ["Noto Sans CJK SC", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Heiti SC", "Hiragino Sans GB", "Arial Unicode MS", "SimHei", "DejaVu Sans"]
 
 
 def setup_style() -> None:
@@ -218,6 +218,8 @@ def build_table5() -> dict:
 
     shift_row = gov[gov["实验ID"] == "SHIFT-01"].iloc[0]
     gov35_row = gov[gov["实验ID"] == "GOV-35"].iloc[0]
+    final_row = gov[gov["实验ID"] == "SHIFT-GOV-35"].iloc[0]
+    nsga_seeds = pd.read_csv(RESULTS / "nsga2_multiseed_metrics.csv")
 
     def _from_rep(row, label, note_txt):
         return (
@@ -241,7 +243,7 @@ def build_table5() -> dict:
         _from_rep(reps[reps["实验"] == "recommended"].iloc[0], "未治理推荐/均衡基准(recommended)", f"与balanced同点,HHI={float(reps[reps['实验'] == 'recommended'].iloc[0]['hhi_product']):.3f}"),
         _from_rep(reps[reps["实验"] == "coverage_preferred"].iloc[0], "满覆盖偏好(coverage)", f"34站满覆盖,HHI={float(reps[reps['实验'] == 'coverage_preferred'].iloc[0]['hhi_product']):.3f}"),
         (
-            "敏:24h站$\\ge$2台轮班(SHIFT-01)",
+            "对照:仅双班不限份额(SHIFT-01)",
             int(shift_row["启用站数"]),
             int(shift_row["总台数"]),
             float(shift_row["覆盖任务量"]),
@@ -252,10 +254,10 @@ def build_table5() -> dict:
             float(shift_row["高风险覆盖"]),
             float(shift_row["站点基尼"]) if "站点基尼" in shift_row else np.nan,
             np.nan,
-            f"成本+{float(shift_row['相对推荐首年成本变化']):.1f}万",
+            f"相对未治理基准{float(shift_row['相对推荐首年成本变化']):+.1f}万",
         ),
         (
-            "最终:单品/厂商$\\le$35\\%(GOV-35)",
+            "对照:仅份额$\\le$35\\%的单班(GOV-35)",
             int(gov35_row["启用站数"]),
             int(gov35_row["总台数"]),
             float(gov35_row["覆盖任务量"]),
@@ -266,7 +268,21 @@ def build_table5() -> dict:
             float(gov35_row["高风险覆盖"]),
             float(gov35_row["站点基尼"]) if "站点基尼" in gov35_row else np.nan,
             np.nan,
-            f"HHI降至{float(gov35_row['产品HHI']):.3f}(+{float(gov35_row['相对推荐首年成本变化']):.1f}万)",
+            f"单班对照,HHI={float(gov35_row['产品HHI']):.3f}",
+        ),
+        (
+            "最终:双班且份额$\\le$35\\%",
+            int(final_row["启用站数"]),
+            int(final_row["总台数"]),
+            float(final_row["覆盖任务量"]),
+            float(final_row["覆盖率"]),
+            float(final_row["首年总支出"]),
+            float(final_row["六年TCO"]),
+            float(final_row["替代人力"]) if "替代人力" in final_row else np.nan,
+            float(final_row["高风险覆盖"]),
+            float(final_row["站点基尼"]) if "站点基尼" in final_row else np.nan,
+            np.nan,
+            f"HHI={float(final_row['产品HHI']):.3f}/{float(final_row['厂商HHI']):.3f}",
         ),
         _from_rep(struct[struct["结构情景"] == "产品升级_硬全覆盖"].iloc[0], "反事实:全性能升级全覆盖", "36站100\\%硬全覆盖"),
         _from_rep(struct[struct["结构情景"] == "产品升级_共享调度_硬全覆盖"].iloc[0], "反事实:升级+7场景共享调度", "含转运125.4万/年"),
@@ -310,7 +326,7 @@ def build_table5() -> dict:
         ("HiGHS 精确 MILP(186弧)", exact_df["active_sites"], exact_df["total_units"], exact_df["covered_tasks"], exact_df["coverage_rate"], exact_df["annual_cost"], exact_df["tco6"], exact_df["labor_equiv"], exact_df["high_risk_covered"], exact_df["coverage_gini_sites"], exact_df["coverage_gini_scenes"], f"精确最优({float(exact_df['seconds']):.3f}s)"),
         (f"改进纯 GA(均值,{len(ga_runs)}种子)", ga_runs["pure_ga_active_sites"].mean(), ga_runs["pure_ga_total_units"].mean(), ga_runs["pure_ga_covered_tasks"].mean(), ga_runs["pure_ga_coverage_rate"].mean(), ga_runs["pure_ga_annual_cost"].mean(), ga_runs["pure_ga_tco6"].mean(), ga_runs["pure_ga_labor_equiv"].mean(), ga_runs["pure_ga_high_risk_covered"].mean(), ga_runs["pure_ga_coverage_gini_sites"].mean(), ga_runs["pure_ga_coverage_gini_scenes"].mean(), f"纯GA命中{pure_hit_cnt}/{len(ga_runs)},隙{float((ga_runs['纯GA绝对间隙'] / abs(exact_obj)).mean())*100:.4f}\\%"),
         (f"改进混合 GA+LS(均值,{len(ga_runs)}种子)", ga_runs["active_sites"].mean(), ga_runs["total_units"].mean(), ga_runs["covered_tasks"].mean(), ga_runs["coverage_rate"].mean(), ga_runs["annual_cost"].mean(), ga_runs["tco6"].mean(), ga_runs["labor_equiv"].mean(), ga_runs["high_risk_covered"].mean(), ga_runs["coverage_gini_sites"].mean(), ga_runs["coverage_gini_scenes"].mean(), f"命中{hit_cnt}/{len(ga_runs)},相对间隙{float(ga_runs['相对间隙'].mean())*100:.4f}\\%"),
-        (f"NSGA-II 四目标({int(nsga_m['非支配解数量'])}点前沿)", nsga_rep["active_sites"], nsga_rep["total_units"], nsga_rep["covered_tasks"], nsga_rep["coverage_rate"], nsga_rep["annual_cost"], nsga_rep["tco6"], nsga_rep["labor_equiv"], nsga_rep["high_risk_covered"], nsga_rep["coverage_gini_sites"], nsga_rep["coverage_gini_scenes"], f"3D支配{int(nsga_m.get('MILP支配NSGA2解数_3D',0))}:{int(nsga_m.get('NSGA2支配MILP解数_3D',0))}"),
+        (f"NSGA-II 四目标(主种子前沿)", nsga_rep["active_sites"], nsga_rep["total_units"], nsga_rep["covered_tasks"], nsga_rep["coverage_rate"], nsga_rep["annual_cost"], nsga_rep["tco6"], nsga_rep["labor_equiv"], nsga_rep["high_risk_covered"], nsga_rep["coverage_gini_sites"], nsga_rep["coverage_gini_scenes"], f"IGD[{float(nsga_seeds['IGD_3D归一化'].min()):.3f},{float(nsga_seeds['IGD_3D归一化'].max()):.3f}]"),
         ("简单逐台贪心基线", heur_df["active_sites"], heur_df["total_units"], heur_df["covered_tasks"], heur_df["coverage_rate"], heur_df["annual_cost"], heur_df["tco6"], heur_df["labor_equiv"], heur_df["high_risk_covered"], heur_df["coverage_gini_sites"], heur_df["coverage_gini_scenes"], f"间隙{float(heur_df['weighted_objective'] - exact_obj):.6f}"),
     ]
     for label, ast, tun, cov, crate, ann, tco, lab, hrisk, g_site, g_scene, note_str in algo_specs:
@@ -348,13 +364,17 @@ def build_table5() -> dict:
         "lrcrrrrl",
         ["方案/算法名称", "站/台数", "日覆盖量(覆盖率)", "首年支出(万)", "六年TCO(万)", "替代人力", "高风险覆盖", "特征/精确间隙"],
         tex_rows,
-        note=f"注：基准硬全覆盖不可行（S008/S030 无合法产品）；recommended仅作未治理算法对照，正式采购建议为GOV-35最终推荐；NSGA-II展示近推荐覆盖代表点；512点小规模测试中穷举、HiGHS、GA与贪心最大间隙={small_gap:.1e}。",
+        note=(
+            "注：基准硬全覆盖不可行（S008/S030 无合法产品）。正式推荐同时要求可部署的24小时站至少2台，且单品与单厂商占比不超过35\\%。"
+            "仅双班、仅份额上限和未治理推荐都是对照。NSGA-II备注给出多种子三维IGD区间，不把单个种子的前沿点写成跨环境常数；"
+            f"512点小规模测试中间隙={small_gap:.1e}。"
+        ),
     )
     return {"id": "表5", "stem": "表5_代表性折中方案与算法性能对照", "csv_bytes": csv_path.stat().st_size, **tex_info}
 
 
 def build_table6() -> dict:
-    # 表6呈现正式采购建议（GOV-35）；表5仍保留未治理基准解用于精确算法对照。
+    # 表6呈现正式采购建议（双班 + 份额上限）。
     alloc = pd.read_csv(RESULTS / "representative_solutions" / "final_recommended_采购分配明细.csv")
     prod_summary = pd.read_csv(RESULTS / "representative_solutions" / "final_recommended_采购汇总.csv")
     summ = pd.read_csv(RESULTS / "representative_solutions" / "final_recommended_成本覆盖摘要.csv").iloc[0]
@@ -389,7 +409,7 @@ def build_table6() -> dict:
     infra_cost = float(summ["station_cost"] + summ["charger_cost"])
     tex_rows.append(["\\midrule"])
     tex_rows.append([
-        "全网合计(GOV-35最终推荐)", str(int(summ["total_units"])),
+        "全网合计(双班+份额上限)", str(int(summ["total_units"])),
         f"启用{int(summ['active_sites'])}站/{int(summ['total_chargers'])}桩(配套{infra_cost:.0f}万)",
         f"覆盖{summ['covered_tasks']:.1f}/2467", f"{float(summ['net_purchase']):.2f}",
         f"{float(summ['first_om']):.3f}", f"{float(summ['tco6']):.3f}",
@@ -397,12 +417,14 @@ def build_table6() -> dict:
     ])
     csv_path = PAPER / "表6_推荐采购分配方案汇总与抗断供检验.csv"
     pd.DataFrame(csv_rows).to_csv(csv_path, index=False, encoding="utf-8-sig")
+    base_cost = float(pd.read_csv(RESULTS / "representative_solutions" / "recommended_成本覆盖摘要.csv").iloc[0]["annual_cost"])
+    delta = float(summ["annual_cost"]) - base_cost
     note = (
-        f"注：本表为GOV-35最终采购建议，单一产品与单一厂商台数占比均不超过35\\%；"
+        "注：本表为正式推荐，可部署的24小时站启用后至少2台，且单一产品与单一厂商台数占比均不超过35\\%。"
+        "站间具体搭配在近价产品之间可以有等价替换，对外锁定的是台数结构、覆盖和支出。"
         f"各行六年TCO不含站点改造与充电桩合计 {infra_cost:.1f} 万元（全网合计含该配套）。"
-        f"相对未治理基准协同解，覆盖量保持{float(summ['covered_tasks']):.1f}单/日不变，首年支出增加12.70万元，"
+        f"相对未治理单班基准，首年支出变化 {delta:+.3f} 万元，覆盖 {float(summ['covered_tasks']):.1f} 单/日，"
         f"产品/厂商HHI分别为{float(summ['hhi_product']):.3f}/{float(summ['hhi_manufacturer']):.3f}。"
-        "原未治理基准的单品及联合断供重优化结果仍保留于02结果目录，不与本表最终配置混用。"
     )
     tex_info = write_booktabs_tex(
         PAPER / "表6_推荐采购分配方案汇总与抗断供检验.tex", "lrlrrrrl",

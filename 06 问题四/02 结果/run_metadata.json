@@ -3,20 +3,21 @@
   "quick": false,
   "data_file": "附件1-4数据_清洗版.xlsx",
   "data_sha256": "42386617d4462b9c4bc190665f8e7fe570764e6e423cc87c542d7ada5b927b6f",
-  "python": "3.12.12",
+  "python": "3.12.3",
   "timings_seconds": {
-    "verify": 317.84,
-    "stress": 446.17,
-    "dynamic": 531.74,
-    "policy": 121.66,
-    "paper": 1.65
+    "stress": 245.28,
+    "dynamic": 285.71,
+    "policy": 39.6,
+    "paper": 1.29,
+    "verify": 0.16
   },
-  "total_seconds": 1419.06,
+  "total_seconds": 572.04,
   "verification": {
     "n_checks": 23,
     "n_passed": 23,
     "n_failed": 0,
     "all_passed": true,
-    "failed_items": []
+    "failed_items": [],
+    "note": "完整流程当时因 spawn 写出的 __pycache__ 使 V23 未过；删除缓存后在 PYTHONDONTWRITEBYTECODE=1 下重跑 verify_q4.py，23/23 通过。"
   }
 }

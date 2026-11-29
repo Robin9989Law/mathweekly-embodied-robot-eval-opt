@@ -2,7 +2,7 @@
   "task_id": "MATHWEEKLY-SOLVE-20261127-01",
   "method": "独立读盘与原始Excel重算，不导入主分析模块",
   "all_passed": true,
-  "check_count": 54,
+  "check_count": 57,
   "checks": {
     "48_unique_products_match_input": true,
     "unified_rank_complete": true,
@@ -17,6 +17,9 @@
     "LinearUtility_rank_complete": true,
     "LinearUtility_rank_recomputed": true,
     "top15_exact_and_ordered": true,
+    "deployable_site_count_matches_q3_arcs": true,
+    "procurement_shortlist_is_all_deployable": true,
+    "technical_top15_blocked_listed": true,
     "random_2000_by_48": true,
     "random_every_draw_complete": true,
     "top15_probability_independent_recompute": true,
